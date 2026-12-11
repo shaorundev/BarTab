@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+__pycache__/
+*.pyc
+# Mockups hold real local usage data and icons extracted from other apps: kept local only.
+design/
