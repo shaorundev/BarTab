@@ -312,13 +312,13 @@ struct QuotaLine: View {
         HStack(spacing: 8) {
             Text(Format.windowName(quota.windowMinutes)).foregroundStyle(.secondary)
             if !expired {
-                Text(Format.percent(quota.usedPercent)).fontWeight(.semibold).monospacedDigit()
+                Text(Format.quotaValue(quota)).fontWeight(.semibold).monospacedDigit()
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.08))
                     if !expired {
-                        Capsule().fill(color).frame(width: max(3, g.size.width * min(1, quota.usedPercent / 100)))
+                        Capsule().fill(color).frame(width: max(3, g.size.width * Format.quotaFraction(quota)))
                     }
                 }
                 .frame(height: 5)
@@ -343,7 +343,7 @@ struct QuotaChip: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
                 Text(Format.shortWindowName(quota.windowMinutes)).foregroundStyle(.secondary)
-                Text(expired ? "已重置" : Format.percent(quota.usedPercent)).fontWeight(.semibold).monospacedDigit()
+                Text(expired ? "已重置" : Format.quotaValue(quota)).fontWeight(.semibold).monospacedDigit()
                 Spacer(minLength: 4)
                 if !expired { Text(Format.shortResetsIn(quota.resetsAt, now: now)).foregroundStyle(.secondary).monospacedDigit() }
             }
@@ -352,7 +352,7 @@ struct QuotaChip: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.08))
                     if !expired {
-                        Capsule().fill(color).frame(width: max(3, g.size.width * min(1, quota.usedPercent / 100)))
+                        Capsule().fill(color).frame(width: max(3, g.size.width * Format.quotaFraction(quota)))
                     }
                 }
             }
@@ -373,7 +373,7 @@ struct QuotaBar: View {
             HStack {
                 Text(Format.windowName(quota.windowMinutes)).font(.system(size: 12))
                 if !expired {
-                    Text(Format.percent(quota.usedPercent)).font(.system(size: 12, weight: .semibold)).monospacedDigit()
+                    Text(Format.quotaValue(quota)).font(.system(size: 12, weight: .semibold)).monospacedDigit()
                 }
                 Spacer()
                 // After a reset the old percentage is no longer true, and the new one is
@@ -385,7 +385,7 @@ struct QuotaBar: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.08))
                     if !expired {
-                        Capsule().fill(color).frame(width: max(3, g.size.width * min(1, quota.usedPercent / 100)))
+                        Capsule().fill(color).frame(width: max(3, g.size.width * Format.quotaFraction(quota)))
                     }
                 }
             }

@@ -39,7 +39,7 @@ enum MenuBarImage {
         case .todayOutput:
             return items.map { ($0.tool, Format.tokens($0.todayOutput)) }
         case .quota:
-            return items.compactMap { i in i.quota.map { (i.tool, Format.percent($0.usedPercent)) } }
+            return items.compactMap { i in i.quota.map { (i.tool, Format.quotaValue($0, short: true)) } }
         }
     }
 

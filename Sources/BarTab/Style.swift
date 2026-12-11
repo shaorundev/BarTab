@@ -151,6 +151,22 @@ enum Format {
         return "\(max(1, m)) 分后重置"
     }
 
+    /// Weekly windows read as what is left ("剩余 87%"), shorter ones as what is used ("12%").
+    static func quotaShowsRemaining(_ q: QuotaWindow) -> Bool { q.windowMinutes >= 10080 }
+
+    /// The share the bar fills: remaining for weekly windows, used otherwise.
+    static func quotaFraction(_ q: QuotaWindow) -> Double {
+        let used = min(100, max(0, q.usedPercent))
+        return (quotaShowsRemaining(q) ? 100 - used : used) / 100
+    }
+
+    /// "剩余 87%" or "12%"; `short` drops the word, for the menu bar.
+    static func quotaValue(_ q: QuotaWindow, short: Bool = false) -> String {
+        guard quotaShowsRemaining(q) else { return percent(q.usedPercent) }
+        let left = percent(max(0, 100 - q.usedPercent))
+        return short ? left : "剩余 \(left)"
+    }
+
     static func windowName(_ minutes: Int) -> String {
         switch minutes {
         case 10080: return "周额度"
