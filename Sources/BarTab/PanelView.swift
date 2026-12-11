@@ -14,6 +14,9 @@ struct PanelView: View {
         TimelineView(.periodic(from: .now, by: 30)) { ctx in
             VStack(alignment: .leading, spacing: 0) {
                 header(now: ctx.date)
+                if model.menuBarWatcher.unreachable {
+                    MenuBarNotice(model: model).padding(.bottom, 10)
+                }
                 ForEach(model.visibleTools) { tool in
                     Divider().opacity(0.6)
                     ToolRow(tool: tool, summary: model.summaries[tool], indexing: model.indexing.contains(tool), now: ctx.date)
@@ -76,6 +79,41 @@ struct PanelView: View {
         }
         .controlSize(.regular)
         .padding(.top, 10)
+    }
+}
+
+/// Shown while the menu bar item cannot be seen: why, and the two ways to fix it.
+struct MenuBarNotice: View {
+    let model: AppModel
+
+    var body: some View {
+        let removed = !model.menuBarWatcher.inserted
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "menubar.rectangle").font(.system(size: 15)).foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(removed ? "BarTab 已从菜单栏移除" : "菜单栏放不下，BarTab 被系统隐藏了")
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text(removed
+                     ? "在这期间可以从 Dock 打开 BarTab。"
+                     : "菜单栏图标太多时，macOS 会隐藏放不下的图标。在这期间可以从 Dock 打开 BarTab；换成更窄的样式，或按住 ⌘ 把不常用的图标拖出菜单栏，它就会回来。")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    if removed {
+                        Button("放回菜单栏") { model.menuBarWatcher.inserted = true }
+                    } else if model.menuBarStyle != .totalCost {
+                        Button("换成“今日合计”样式") { model.menuBarStyle = .totalCost }
+                    } else if !model.menuBarCompact {
+                        Button("改为紧凑显示") { model.menuBarCompact = true }
+                    }
+                }
+                .controlSize(.small)
+                .padding(.top, 2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.orange.opacity(0.09)))
     }
 }
 

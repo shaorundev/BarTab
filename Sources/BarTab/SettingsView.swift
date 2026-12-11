@@ -18,6 +18,15 @@ struct SettingsView: View {
                             Text(tool.displayName)
                             Spacer()
                             Circle().fill(tool.color).frame(width: 9, height: 9)
+                            let inBar = !model.notInMenuBar.contains(tool)
+                            Button {
+                                if inBar { model.notInMenuBar.insert(tool) } else { model.notInMenuBar.remove(tool) }
+                            } label: {
+                                Image(systemName: inBar ? "menubar.rectangle" : "menubar.rectangle")
+                                    .foregroundStyle(inBar ? AnyShapeStyle(tool.color) : AnyShapeStyle(.quaternary))
+                            }
+                            .buttonStyle(.borderless)
+                            .help(inBar ? "在菜单栏显示（点击取消）" : "不在菜单栏显示（点击显示）")
                             Toggle("", isOn: Binding(
                                 get: { !model.hidden.contains(tool) },
                                 set: { on in if on { model.hidden.remove(tool) } else { model.hidden.insert(tool) } }
@@ -32,7 +41,7 @@ struct SettingsView: View {
             } header: {
                 Text("工具顺序与显示")
             } footer: {
-                Text("拖动排序，面板和菜单栏都按这个顺序。开关控制是否显示该工具。")
+                Text("拖动排序，面板和菜单栏都按这个顺序。开关控制是否显示该工具，菜单栏图标控制它是否出现在菜单栏。")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -40,10 +49,13 @@ struct SettingsView: View {
                 Picker("菜单栏显示", selection: $model.menuBarStyle) {
                     ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }
                 }
+                Toggle("紧凑（单行，不显示名字）", isOn: $model.menuBarCompact)
             } header: {
                 Text("菜单栏")
             } footer: {
-                Text("每个工具上面是名字、下面是数字，用竖线隔开，顺序同上。")
+                Text(model.menuBarCompact
+                     ? "只有数字，用工具的颜色区分，占地最小。"
+                     : "上面是名字、下面是数字，用竖线隔开。菜单栏图标太多时 macOS 会隐藏放不下的图标，可以换成更窄的样式。")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

@@ -11,16 +11,24 @@ final class AppModel {
     private(set) var errorText: String?
     private(set) var pricingChecked: String = PricingTable.bundled.checked
     let system = SystemMonitor()
-    let menuBarGuard = MenuBarGuard()
+    let menuBarWatcher = MenuBarWatcher()
+    /// Set by the menu bar label, the one view that always exists, so code without a view can open windows.
+    @ObservationIgnored var openWindow: ((String) -> Void)?
 
     var order: [Tool] { didSet { savePrefs() } }
     var menuBarStyle: MenuBarStyle {
-        didSet { UserDefaults.standard.set(menuBarStyle.rawValue, forKey: "menuBarStyle") }
+        didSet { UserDefaults.standard.set(menuBarStyle.rawValue, forKey: "menuBarStyle"); menuBarWatcher.scheduleCheck() }
     }
     /// Moves forward when something time-based changes (a tool goes idle, a quota resets).
     private(set) var clock = Date()
 
     var hidden: Set<Tool> { didSet { savePrefs() } }
+    /// Tools left out of the menu bar item (they still show in the panel).
+    var notInMenuBar: Set<Tool> { didSet { savePrefs(); menuBarWatcher.scheduleCheck() } }
+    /// One line of numbers without names.
+    var menuBarCompact: Bool {
+        didSet { UserDefaults.standard.set(menuBarCompact, forKey: "menuBarCompact"); menuBarWatcher.scheduleCheck() }
+    }
 
     var visibleTools: [Tool] { order.filter { !hidden.contains($0) } }
 
@@ -35,8 +43,13 @@ final class AppModel {
         order = saved + Tool.defaultOrder.filter { !saved.contains($0) }
         hidden = Set((d.array(forKey: "hiddenTools") as? [Int])?.compactMap(Tool.init(rawValue:)) ?? [])
         menuBarStyle = d.string(forKey: "menuBarStyle").flatMap(MenuBarStyle.init(rawValue:)) ?? .todayCost
+        notInMenuBar = Set((d.array(forKey: "menuBarHiddenTools") as? [Int])?.compactMap(Tool.init(rawValue:)) ?? [])
+        menuBarCompact = d.bool(forKey: "menuBarCompact")
         Task(priority: .utility) { await self.start() }
-        if !Snapshot.isActive { menuBarGuard.start() }
+        if !Snapshot.isActive {
+            menuBarWatcher.start()
+            followMenuBarReachability()
+        }
         if CommandLine.arguments.contains("--preview") { PreviewWindow.show(model: self) }
         Snapshot.runIfRequested(model: self)
     }
@@ -44,6 +57,49 @@ final class AppModel {
     private func savePrefs() {
         UserDefaults.standard.set(order.map(\.rawValue), forKey: "toolOrder")
         UserDefaults.standard.set(hidden.map(\.rawValue), forKey: "hiddenTools")
+        UserDefaults.standard.set(notInMenuBar.map(\.rawValue), forKey: "menuBarHiddenTools")
+    }
+
+    /// While the menu bar item cannot be clicked, BarTab shows a Dock icon (clicking it opens the
+    /// panel in a window); the first time, the panel opens by itself to say why.
+    private func followMenuBarReachability() {
+        withObservationTracking {
+            _ = menuBarWatcher.unreachable
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.applyMenuBarReachability()
+                self.followMenuBarReachability()
+            }
+        }
+    }
+
+    /// Opens the panel window once, ever, the first time the item is found hidden. The menu bar
+    /// label hands over the window opener shortly after launch, so wait for it.
+    private func showHiddenNoticeOnce(attempt: Int = 0) {
+        let key = "menuBarHiddenNoticeShown"
+        guard menuBarWatcher.unreachable, !UserDefaults.standard.bool(forKey: key) else { return }
+        guard let openWindow else {
+            if attempt < 10 {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1))
+                    self.showHiddenNoticeOnce(attempt: attempt + 1)
+                }
+            }
+            return
+        }
+        UserDefaults.standard.set(true, forKey: key)
+        NSApp.activate(ignoringOtherApps: true)
+        openWindow("panel")
+    }
+
+    private func applyMenuBarReachability() {
+        if menuBarWatcher.unreachable {
+            NSApp.setActivationPolicy(.regular)
+            showHiddenNoticeOnce()
+        } else {
+            NSApp.setActivationPolicy(.accessory)
+        }
     }
 
     private func start() async {
@@ -125,7 +181,7 @@ final class AppModel {
     /// the fullest one per tool.
     var menuBarItems: [MenuBarItem] {
         let now = max(clock, Date())
-        return visibleTools.compactMap { tool in
+        return visibleTools.filter { !notInMenuBar.contains($0) }.compactMap { tool in
             guard let s = summaries[tool], s.hasData else { return nil }
             return MenuBarItem(
                 tool: tool,

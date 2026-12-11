@@ -5,7 +5,8 @@
 
 ## Unreleased
 
-- The menu bar item keeps itself visible: when macOS hides it (no room, under the notch), it moves to the right-hand side of the bar, and if still hidden switches to one compact line; it is put back if removed
+- Menu bar width is yours to choose: per-tool "show in menu bar", a one-number 今日合计 style, and a compact one-line option
+- When macOS hides the menu bar item (no room, under the notch) or it is removed, BarTab shows a Dock icon that opens the panel, and says why once; it never moves itself or pushes other apps' items aside
 - Weekly quotas show what is left (剩余 87%) and the bar shrinks as it is used; shorter windows still show used
 - Menu bar: each tool shows its name above its number, tools separated by thin vertical lines
 - Details window redesigned as a dashboard: KPI cards, cost trend chart (hourly for today, daily otherwise, hover for values), cost composition donut, ranked models and projects
