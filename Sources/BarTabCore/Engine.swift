@@ -54,6 +54,15 @@ public struct DetailRow: Sendable, Equatable, Identifiable {
     public var id: String { name }
 }
 
+/// One bar of the details window's cost chart: an hour (today) or a day.
+public struct DetailPoint: Sendable, Equatable, Identifiable {
+    public var start: Date
+    public var micros: Double = 0
+    public var requests: Int64 = 0
+    public var output: Int64 = 0
+    public var id: Date { start }
+}
+
 /// Everything the details window shows for one tool and one period.
 public struct ToolDetails: Sendable, Equatable {
     public var tool: Tool
@@ -76,6 +85,11 @@ public struct ToolDetails: Sendable, Equatable {
     /// Models without a public price and how many requests they made.
     public var unpriced: [DetailRow] = []
     public var pricingChecked: String = ""
+    /// Cost over the period, oldest first, with empty hours or days included.
+    public var series: [DetailPoint] = []
+    /// True when `series` is by hour (today), false when by day.
+    public var hourly = false
+    public var lastActivity: Date?
 }
 
 /// Owns the database. All reading of logs and all queries go through here, one at a time.
@@ -140,6 +154,21 @@ public actor UsageEngine {
         }
         var d = ToolDetails(tool: tool, period: period, since: since, firstActivity: try store.firstActivity(tool),
                             pricingChecked: pricing.checked)
+        // Buckets for the chart, every one present so gaps show as zero.
+        d.hourly = period == .today
+        let first = period == .all ? (d.firstActivity.map { cal.startOfDay(for: $0) } ?? today) : since
+        var buckets: [Date: DetailPoint] = [:]
+        // Today and this week show their whole span (empty hours / days ahead) so the axis stays put.
+        var cursor = first
+        let end: Date = switch period {
+        case .today: cal.date(byAdding: .day, value: 1, to: today)!
+        case .week: cal.date(byAdding: .day, value: 7, to: since)!
+        case .last30, .all: now.addingTimeInterval(1)
+        }
+        while cursor < end {
+            buckets[cursor] = DetailPoint(start: cursor)
+            cursor = cal.date(byAdding: d.hourly ? .hour : .day, value: 1, to: cursor)!
+        }
         var models: [String: DetailRow] = [:], projects: [String: DetailRow] = [:], unpriced: [String: DetailRow] = [:]
         func add(_ rows: inout [String: DetailRow], _ name: String, _ r: UsageRecord, _ micros: Double?) {
             var row = rows[name] ?? DetailRow(name: name)
@@ -159,7 +188,15 @@ public actor UsageEngine {
             add(&models, model, r, parts?.total)
             add(&projects, (r.project.map { ($0 as NSString).lastPathComponent }).flatMap { $0.isEmpty ? nil : $0 } ?? "（未知）", r, parts?.total)
             if parts == nil { add(&unpriced, model, r, nil) }
+            let key = d.hourly ? cal.dateInterval(of: .hour, for: r.timestamp)!.start : cal.startOfDay(for: r.timestamp)
+            var point = buckets[key] ?? DetailPoint(start: key)
+            point.micros += parts?.total ?? 0
+            point.requests += 1
+            point.output += r.output
+            buckets[key] = point
+            d.lastActivity = r.timestamp
         }
+        d.series = buckets.values.sorted { $0.start < $1.start }
         let order: (DetailRow, DetailRow) -> Bool = { ($0.micros ?? -1, $0.output) > ($1.micros ?? -1, $1.output) }
         d.models = models.values.sorted(by: order)
         d.projects = projects.values.sorted(by: order)

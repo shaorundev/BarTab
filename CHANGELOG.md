@@ -6,6 +6,7 @@
 ## Unreleased
 
 - Menu bar: each tool shows its name above its number, tools separated by thin vertical lines
+- Details window redesigned as a dashboard: KPI cards, cost trend chart (hourly for today, daily otherwise, hover for values), cost composition donut, ranked models and projects
 - Details window (panel → 详情): per tool and period (today / this week / last 30 days / all), API-equivalent cost split into uncached input, cache writes, cache reads and output; breakdown by model and by project; how the cost is computed and what is not priced
 - Codex: empty token_count events written after a context compaction are no longer stored as requests
 - `make verify-cost` recomputes every stored cost from the raw logs

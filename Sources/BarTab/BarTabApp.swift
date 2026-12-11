@@ -17,7 +17,8 @@ struct BarTabApp: App {
         Window("BarTab 详情", id: "details") {
             DetailsView(model: model)
         }
-        .windowResizability(.contentSize)
+        .defaultSize(width: 1060, height: 800)
+        .windowResizability(.contentMinSize)
 
         Window("BarTab 设置", id: "settings") {
             SettingsView(model: model)

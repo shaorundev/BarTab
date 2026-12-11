@@ -50,14 +50,16 @@ enum MenuBarImage {
             img.isTemplate = true
             return img
         }
-        let nameFont = NSFont.systemFont(ofSize: 9, weight: .medium)
-        let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
-        let pad: CGFloat = 7          // from a divider to the text on either side
-        let lineGap: CGFloat = 2.5    // between the number's cap height and the name's baseline
+        let nameFont = NSFont.systemFont(ofSize: 8.5, weight: .medium)
+        let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .bold)
+        let pad: CGFloat = 8          // from a divider to the text on either side
+        // Between the number's cap height and the name's baseline. Large enough that the name's
+        // descenders (g, y) stay clear of the "$", which rises above the cap height.
+        let lineGap: CGFloat = 4.25
         let names = parts.map { $0.0.displayName as NSString }
         let values = parts.map { $0.1 as NSString }
         let columns = parts.indices.map { i in
-            ceil(max(names[i].size(withAttributes: [.font: nameFont]).width,
+            ceil(max(names[i].size(withAttributes: [.font: nameFont, .kern: 0.2]).width,
                      values[i].size(withAttributes: [.font: valueFont]).width))
         }
         let width = columns.reduce(0, +) + CGFloat(parts.count - 1) * (pad * 2 + 1)
@@ -68,8 +70,8 @@ enum MenuBarImage {
             let block = valueFont.capHeight + lineGap + nameFont.capHeight
             let valueBase = (height - block) / 2
             let nameBase = valueBase + valueFont.capHeight + lineGap
-            let nameColor = NSColor.labelColor.withAlphaComponent(0.62)
-            let rule = NSColor.labelColor.withAlphaComponent(0.25)
+            let nameColor = NSColor.labelColor.withAlphaComponent(0.55)
+            let rule = NSColor.labelColor.withAlphaComponent(0.18)
             var x: CGFloat = 0
             for i in parts.indices {
                 if i > 0 {
@@ -78,7 +80,7 @@ enum MenuBarImage {
                     x += pad * 2 + 1
                 }
                 names[i].draw(at: NSPoint(x: x, y: nameBase + nameFont.descender),
-                              withAttributes: [.font: nameFont, .foregroundColor: nameColor])
+                              withAttributes: [.font: nameFont, .foregroundColor: nameColor, .kern: 0.2])
                 values[i].draw(at: NSPoint(x: x, y: valueBase + valueFont.descender),
                                withAttributes: [.font: valueFont, .foregroundColor: parts[i].0.nsColor])
                 x += columns[i]

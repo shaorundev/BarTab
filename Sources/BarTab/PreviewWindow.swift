@@ -71,15 +71,10 @@ enum Snapshot {
             if let i = args.firstIndex(of: "--details"), i + 1 < args.count, let raw = Int(args[i + 1]), let tool = Tool(rawValue: raw) {
                 let period = args.firstIndex(of: "--period").flatMap { $0 + 1 < args.count ? DetailPeriod(rawValue: args[$0 + 1]) : nil } ?? .week
                 guard let d = await model.details(tool, period: period) else { exit(1) }
-                let view = HStack(alignment: .top, spacing: 0) {
-                    DetailsSidebar(tools: model.visibleTools, selected: tool) { _ in }.frame(maxHeight: .infinity)
-                    Divider()
-                    DetailsContent(details: d, period: .constant(period))
-                }
-                .frame(width: 800)
-                .fixedSize(horizontal: false, vertical: true)
-                .background(dark ? Color(white: 0.16) : Color(white: 0.97))
-                .environment(\.colorScheme, dark ? .dark : .light)
+                let view = DetailsPage(model: model, selected: tool, details: d, period: .constant(period), scrolls: false) { _ in }
+                    .frame(width: 1060)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .environment(\.colorScheme, dark ? .dark : .light)
                 let r = ImageRenderer(content: view)
                 r.scale = 2
                 if let cg = r.cgImage {
