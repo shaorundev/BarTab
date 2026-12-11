@@ -54,12 +54,13 @@ public actor UsageEngine {
         // A fixed parser re-reads that tool's logs from the start; stored rows dedupe.
         for (tool, version) in Self.parserVersions where try store.meta("parser_version_\(tool.rawValue)") != "\(version)" {
             try store.forgetFileStates(tool)
+            try store.deleteEmptyRequests(tool)
             try store.setMeta("parser_version_\(tool.rawValue)", "\(version)")
         }
     }
 
     /// Bump a tool's number when its parser changes in a way that needs old logs read again.
-    static let parserVersions: [Tool: Int] = [.antigravity: 2, .codex: 1, .claudeCode: 1]
+    static let parserVersions: [Tool: Int] = [.antigravity: 2, .codex: 2, .claudeCode: 1]
 
     public nonisolated var watchedRoots: [Tool: [String]] {
         sources.mapValues(\.roots)
@@ -74,7 +75,7 @@ public actor UsageEngine {
         for file in source.files() {
             autoreleasepool {      // JSON parsing makes temporary objects; free them per file
                 do { total += try source.sync(file: file, store: store, pricing: pricing) }
-                catch { NSLog("UsageBar: \(tool.displayName) \(file): \(error)") }
+                catch { NSLog("BarTab: \(tool.displayName) \(file): \(error)") }
             }
             await Task.yield()
         }

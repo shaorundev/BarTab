@@ -2,7 +2,7 @@
 
 **唯一来源：git tag。** 仓库根目录的 `VERSION` 文件写的是"下一个要发布的公开版本"。
 
-| 场景 | 显示版本（面板左下角 / `UBDisplayVersion`） | 例子 |
+| 场景 | 显示版本（面板左下角 / `BTDisplayVersion`） | 例子 |
 |---|---|---|
 | 日常开发构建（内部版） | `VERSION-dev.N+gSHA`，N = 距上一个 tag 的提交数 | `0.1.0-dev.23+a1b2c3d` |
 | 有未提交改动 | 末尾加 `.dirty` | `0.1.0-dev.23+a1b2c3d.dirty` |
@@ -15,7 +15,7 @@
 
 - `CFBundleShortVersionString` = `X.Y.Z`（只有数字，系统要求）
 - `CFBundleVersion` = `git rev-list --count HEAD`，只增不减
-- `UBDisplayVersion` = 上表的完整版本号
+- `BTDisplayVersion` = 上表的完整版本号
 
 ## 发布流程
 

@@ -198,6 +198,9 @@ public struct CodexSource: UsageSource {
             var output = last.int("output_tokens") ?? 0
             let reasoning = last.int("reasoning_output_tokens") ?? 0
             if (info["last_usage_includes_reasoning"] as? Bool) == false { output += reasoning }
+            // After a compaction Codex reports the context size with an empty breakdown and an
+            // unchanged running total: no new usage.
+            if inputAll == 0 && cached == 0 && output == 0 { return items }
             // Copies of a session (archive, fork) repeat events verbatim: key on content, not file.
             let key = "\(tsString)|\(total ?? -1)|\(inputAll)|\(output)"
             items.append(.record(UsageRecord(tool: .codex, dedupeKey: key, timestamp: ts, model: ctx.model ?? "unknown",
@@ -288,7 +291,7 @@ public struct AntigravitySource: UsageSource {
     /// - No data in the -wal file: everything is in the main file, so it is opened with
     ///   `immutable=1` (SQLite then takes no locks and creates nothing).
     /// - Data in the -wal file (Antigravity is writing): the database and its -wal are cloned
-    ///   into UsageBar's own temporary folder (APFS clones: instant, no extra disk) and the
+    ///   into BarTab's own temporary folder (APFS clones: instant, no extra disk) and the
     ///   copy is read. If the two files were caught mid-checkpoint the read fails and the next
     ///   file event retries.
     static func openForReading(_ path: String) throws -> (SQLiteDB, cleanup: () -> Void) {
@@ -301,7 +304,7 @@ public struct AntigravitySource: UsageSource {
             _ = try db.prepare("SELECT 1 FROM sqlite_master LIMIT 1").step()
             return (db, {})
         }
-        let dir = (NSTemporaryDirectory() as NSString).appendingPathComponent("UsageBar-read-\(UUID().uuidString)")
+        let dir = (NSTemporaryDirectory() as NSString).appendingPathComponent("BarTab-read-\(UUID().uuidString)")
         try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let cleanup = { _ = try? fm.removeItem(atPath: dir) }
         do {

@@ -1,6 +1,6 @@
 import ServiceManagement
 import SwiftUI
-import UsageCore
+import BarTabCore
 
 struct SettingsView: View {
     @Bindable var model: AppModel

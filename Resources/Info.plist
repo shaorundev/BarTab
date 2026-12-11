@@ -5,22 +5,22 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleExecutable</key>
-	<string>UsageBar</string>
+	<string>BarTab</string>
 	<key>CFBundleIdentifier</key>
 	<string>__BUNDLE_ID__</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>UsageBar</string>
+	<string>BarTab</string>
 	<key>CFBundleDisplayName</key>
-	<string>UsageBar</string>
+	<string>BarTab</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>__MARKETING_VERSION__</string>
 	<key>CFBundleVersion</key>
 	<string>__BUILD_NUMBER__</string>
-	<key>UBDisplayVersion</key>
+	<key>BTDisplayVersion</key>
 	<string>__DISPLAY_VERSION__</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>

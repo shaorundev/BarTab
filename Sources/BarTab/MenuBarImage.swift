@@ -1,5 +1,5 @@
 import AppKit
-import UsageCore
+import BarTabCore
 
 /// What the menu bar item shows: one number per tool, each in that tool's color.
 enum MenuBarStyle: String, CaseIterable, Identifiable {

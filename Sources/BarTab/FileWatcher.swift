@@ -1,6 +1,6 @@
 import CoreServices
 import Foundation
-import UsageCore
+import BarTabCore
 
 /// Watches the tools' log folders with FSEvents. No polling: the app sleeps until a tool
 /// writes, and the kernel batches events for `latency` seconds before waking it.
@@ -8,7 +8,7 @@ final class FileWatcher {
     private var stream: FSEventStreamRef?
     private let roots: [(path: String, tool: Tool)]
     private let handler: (Tool) -> Void
-    private let queue = DispatchQueue(label: "UsageBar.FileWatcher", qos: .utility)
+    private let queue = DispatchQueue(label: "BarTab.FileWatcher", qos: .utility)
 
     init(roots: [String: Tool], latency: CFTimeInterval = 3, handler: @escaping (Tool) -> Void) {
         self.roots = roots.map { ($0.key.hasSuffix("/") ? $0.key : $0.key + "/", $0.value) }

@@ -1,6 +1,6 @@
 import AppKit
 import Observation
-import UsageCore
+import BarTabCore
 
 @MainActor
 @Observable

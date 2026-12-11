@@ -1,7 +1,7 @@
 import AppKit
 import Charts
 import SwiftUI
-import UsageCore
+import BarTabCore
 
 /// The window under the menu bar item. Everything is laid out flat: no tabs, no disclosure.
 struct PanelView: View {
@@ -60,7 +60,7 @@ struct PanelView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Text("UsageBar \(AppInfo.version)").font(.caption).foregroundStyle(.tertiary)
+            Text("BarTab \(AppInfo.version)").font(.caption).foregroundStyle(.tertiary)
             Spacer()
             Button("设置") {
                 NSApp.activate(ignoringOtherApps: true)

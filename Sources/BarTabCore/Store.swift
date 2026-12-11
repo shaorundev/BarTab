@@ -28,7 +28,7 @@ public final class Store {
 
     public static func defaultPath() throws -> String {
         let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("UsageBar", isDirectory: true)
+            .appendingPathComponent("BarTab", isDirectory: true)
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base.appendingPathComponent("usage.sqlite").path
     }
@@ -125,6 +125,12 @@ public final class Store {
         INSERT INTO file_state(path, tool, signature, position, context) VALUES(?,?,?,?,?)
         ON CONFLICT(path) DO UPDATE SET tool = excluded.tool, signature = excluded.signature, position = excluded.position, context = excluded.context
         """).bind(f.path, f.tool.rawValue, f.signature, f.position, f.context).run()
+    }
+
+    /// Records with no tokens at all carry no usage (see the Codex parser).
+    public func deleteEmptyRequests(_ tool: Tool) throws {
+        try db.prepare("DELETE FROM requests WHERE tool = ? AND input + cache_write_5m + cache_write_1h + cache_read + output = 0")
+            .bind(tool.rawValue).run()
     }
 
     public func forgetFileStates(_ tool: Tool) throws {

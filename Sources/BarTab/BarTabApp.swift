@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
-import UsageCore
+import BarTabCore
 
 @main
-struct UsageBarApp: App {
+struct BarTabApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
@@ -14,7 +14,7 @@ struct UsageBarApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("UsageBar 设置", id: "settings") {
+        Window("BarTab 设置", id: "settings") {
             SettingsView(model: model)
         }
         .windowResizability(.contentSize)

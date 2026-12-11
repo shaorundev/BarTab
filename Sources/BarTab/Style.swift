@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import UsageCore
+import BarTabCore
 
 extension Tool {
     /// Each tool's color, taken from its own icon or brand; brighter in dark mode.
@@ -190,6 +190,6 @@ enum AppInfo {
     /// Internal builds read "0.1.0-dev.12+a1b2c3d"; releases read "0.1.0".
     static var version: String {
         let info = Bundle.main.infoDictionary ?? [:]
-        return (info["UBDisplayVersion"] as? String) ?? (info["CFBundleShortVersionString"] as? String) ?? "dev"
+        return (info["BTDisplayVersion"] as? String) ?? (info["CFBundleShortVersionString"] as? String) ?? "dev"
     }
 }

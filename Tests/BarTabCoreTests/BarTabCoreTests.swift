@@ -1,9 +1,9 @@
 import Foundation
 import Testing
-@testable import UsageCore
+@testable import BarTabCore
 
 private func tempPath(_ name: String) -> String {
-    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("usagebar-tests-\(UUID().uuidString)")
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bartab-tests-\(UUID().uuidString)")
     try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir.appendingPathComponent(name).path
 }
@@ -148,9 +148,9 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
 }
 
 /// Reads the real logs on this Mac into a throwaway database and prints the result.
-/// Run with: USAGEBAR_INTEGRATION=1 swift test --filter Integration
+/// Run with: BARTAB_INTEGRATION=1 swift test --filter Integration
 @Suite struct Integration {
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["USAGEBAR_INTEGRATION"] == "1"))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["BARTAB_INTEGRATION"] == "1"))
     func realLogs() async throws {
         let engine = try UsageEngine(storePath: tempPath("real.sqlite"))
         for tool in Tool.defaultOrder {

@@ -1,4 +1,4 @@
-# UsageBar
+# BarTab
 
 macOS 菜单栏工具，查看本机 **Antigravity**、**Codex**、**Claude Code** 的用量。
 
@@ -15,15 +15,15 @@ macOS 菜单栏工具，查看本机 **Antigravity**、**Codex**、**Claude Code
 
 **方式一：下载**
 
-1. 在 [Releases](../../releases) 下载 `UsageBar-x.y.z.zip`，解压后把 `UsageBar.app` 拖进"应用程序"。
+1. 在 [Releases](../../releases) 下载 `BarTab-x.y.z.zip`，解压后把 `BarTab.app` 拖进"应用程序"。
 2. 应用没有 Apple 开发者证书签名，第一次打开会被拦截：
-   - 右键 `UsageBar.app` → 打开 → 打开；或者在"系统设置 → 隐私与安全性"里点"仍要打开"；
-   - 或者在终端运行 `xattr -dr com.apple.quarantine /Applications/UsageBar.app`。
+   - 右键 `BarTab.app` → 打开 → 打开；或者在"系统设置 → 隐私与安全性"里点"仍要打开"；
+   - 或者在终端运行 `xattr -dr com.apple.quarantine /Applications/BarTab.app`。
 
 **方式二：脚本**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/usagebar/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/OWNER/bartab/main/install.sh | bash
 ```
 
 **方式三：从源码构建**（只需 Command Line Tools）
@@ -34,25 +34,25 @@ make run
 
 ## 隐私
 
-UsageBar 只读取本机这些目录，不联网、不读登录凭证，**不修改其他软件的任何文件和设置**：
+BarTab 只读取本机这些目录，不联网、不读登录凭证，**不修改其他软件的任何文件和设置**：
 
 - `~/.claude/projects`
 - `~/.codex/sessions`、`~/.codex/archived_sessions`
 - `~/.gemini/antigravity*/conversations`
 
-统计结果保存在 `~/Library/Application Support/UsageBar/usage.sqlite`。读取方式和字段细节见 [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)。
+统计结果保存在 `~/Library/Application Support/BarTab/usage.sqlite`。读取方式和字段细节见 [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)。
 
 ## 开发
 
 ```bash
 make test          # 单元测试
 make integration   # 用本机真实日志跑一遍，打印汇总
-make app           # build/UsageBar.app（本机架构）
+make app           # build/BarTab.app（本机架构）
 make universal     # Apple Silicon + Intel
 make version       # 当前版本号
 ```
 
-开发辅助：`UsageBar.app/Contents/MacOS/UsageBar --preview` 在普通窗口里显示面板；`--snapshot out.png [--dark]` 渲染面板截图后退出。
+开发辅助：`BarTab.app/Contents/MacOS/BarTab --preview` 在普通窗口里显示面板；`--snapshot out.png [--dark]` 渲染面板截图后退出。
 
 版本规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 

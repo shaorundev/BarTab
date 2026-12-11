@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Development aid: `UsageBar.app/Contents/MacOS/UsageBar --preview` also shows the panel in an
+/// Development aid: `BarTab.app/Contents/MacOS/BarTab --preview` also shows the panel in an
 /// ordinary window, so it can be inspected and screenshotted without clicking the menu bar.
 @MainActor
 enum PreviewWindow {
@@ -12,7 +12,7 @@ enum PreviewWindow {
             let host = NSHostingView(rootView: PanelView(model: model))
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 520),
                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            w.title = "UsageBar 预览"
+            w.title = "BarTab 预览"
             w.contentView = host
             w.setContentSize(host.fittingSize)
             w.center()
@@ -23,7 +23,7 @@ enum PreviewWindow {
     }
 }
 
-/// Development aid: `UsageBar --snapshot out.png [--dark]` waits for the first index, renders
+/// Development aid: `BarTab --snapshot out.png [--dark]` waits for the first index, renders
 /// the panel to a PNG and quits. Used for README screenshots and visual checks.
 @MainActor
 enum Snapshot {

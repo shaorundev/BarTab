@@ -2,26 +2,26 @@
 import PackageDescription
 
 let package = Package(
-    name: "UsageBar",
+    name: "BarTab",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "UsageBar", targets: ["UsageBar"]),
-        .library(name: "UsageCore", targets: ["UsageCore"]),
+        .executable(name: "BarTab", targets: ["BarTab"]),
+        .library(name: "BarTabCore", targets: ["BarTabCore"]),
     ],
     targets: [
         // Parsing, storage and pricing. No UI, no third-party dependencies.
         .target(
-            name: "UsageCore",
+            name: "BarTabCore",
             linkerSettings: [.linkedLibrary("sqlite3")]
         ),
         // The menu bar app.
         .executableTarget(
-            name: "UsageBar",
-            dependencies: ["UsageCore"]
+            name: "BarTab",
+            dependencies: ["BarTabCore"]
         ),
         .testTarget(
-            name: "UsageCoreTests",
-            dependencies: ["UsageCore"]
+            name: "BarTabCoreTests",
+            dependencies: ["BarTabCore"]
         ),
     ],
     swiftLanguageModes: [.v5]

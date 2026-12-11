@@ -25,5 +25,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           pre=""; case "$GITHUB_REF_NAME" in *-*) pre="--prerelease";; esac
-          gh release create "$GITHUB_REF_NAME" build/UsageBar-*.zip build/UsageBar-*.zip.sha256 \
-            --title "UsageBar ${GITHUB_REF_NAME#v}" --notes-file notes.md $pre
+          gh release create "$GITHUB_REF_NAME" build/BarTab-*.zip build/BarTab-*.zip.sha256 \
+            --title "BarTab ${GITHUB_REF_NAME#v}" --notes-file notes.md $pre

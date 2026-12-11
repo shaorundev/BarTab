@@ -12,7 +12,7 @@
 - 面板：每个工具今天 / 本周 / 累计的输出和 API 等价费用，近 30 天每日输出趋势，本周前三的模型和项目。
 - 面板顶部系统监控：CPU、内存、GPU、网络速度、磁盘可用空间，只在面板打开时采样。
 - Codex 周额度：从 Codex 本地日志读取的精确百分比和重置时间。
-- 本地历史库：`~/Library/Application Support/UsageBar/usage.sqlite`，工具自己清理日志后历史仍在。
+- 本地历史库：`~/Library/Application Support/BarTab/usage.sqlite`，工具自己清理日志后历史仍在。
 - 官方 API 单价表（Anthropic / OpenAI / Google，2026-12-11 核对）。
 - 设置：拖动调整工具顺序、隐藏工具、菜单栏显示内容、登录时启动。
 - 低占用：FSEvents 事件驱动、增量读取，空闲时不轮询。
