@@ -7,6 +7,7 @@ import BarTabCore
 struct PanelView: View {
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         // Only ticks while the panel is open; nothing redraws while it is closed.
@@ -58,18 +59,19 @@ struct PanelView: View {
         .padding(.bottom, 10)
     }
 
+    /// Opens a window of its own and puts the panel away, as a menu would.
+    private func open(_ id: String) {
+        dismiss()
+        NSApp.activate(ignoringOtherApps: true)
+        openWindow(id: id)
+    }
+
     private var footer: some View {
         HStack(spacing: 8) {
             Text("BarTab \(AppInfo.version)").font(.caption).foregroundStyle(.tertiary)
             Spacer()
-            Button("详情") {
-                NSApp.activate(ignoringOtherApps: true)
-                openWindow(id: "details")
-            }
-            Button("设置") {
-                NSApp.activate(ignoringOtherApps: true)
-                openWindow(id: "settings")
-            }
+            Button("详情") { open("details") }
+            Button("设置") { open("settings") }
             Button("退出") { NSApp.terminate(nil) }
         }
         .controlSize(.regular)
