@@ -36,6 +36,48 @@ public struct ToolSummary: Sendable, Equatable {
     public static let listLength = 3
 }
 
+/// The time spans the details window offers.
+public enum DetailPeriod: String, CaseIterable, Identifiable, Sendable {
+    case today, week, last30, all
+    public var id: String { rawValue }
+}
+
+/// One line of a breakdown (a model or a project).
+public struct DetailRow: Sendable, Equatable, Identifiable {
+    public var name: String
+    public var requests: Int64 = 0
+    /// Every input token: uncached, cache writes and cache reads.
+    public var prompt: Int64 = 0
+    public var output: Int64 = 0
+    /// nil when no request of this line has a public price.
+    public var micros: Double?
+    public var id: String { name }
+}
+
+/// Everything the details window shows for one tool and one period.
+public struct ToolDetails: Sendable, Equatable {
+    public var tool: Tool
+    public var period: DetailPeriod
+    public var since: Date
+    public var firstActivity: Date?
+    public var requests: Int64 = 0
+    public var pricedRequests: Int64 = 0
+    // Tokens of all requests.
+    public var input: Int64 = 0
+    public var cacheWrite5m: Int64 = 0
+    public var cacheWrite1h: Int64 = 0
+    public var cacheRead: Int64 = 0
+    public var output: Int64 = 0
+    public var thinking: Int64 = 0
+    /// Cost of the priced requests, by kind of token.
+    public var cost = PricingTable.CostParts()
+    public var models: [DetailRow] = []
+    public var projects: [DetailRow] = []
+    /// Models without a public price and how many requests they made.
+    public var unpriced: [DetailRow] = []
+    public var pricingChecked: String = ""
+}
+
 /// Owns the database. All reading of logs and all queries go through here, one at a time.
 public actor UsageEngine {
     public let store: Store
@@ -84,6 +126,45 @@ public actor UsageEngine {
             malloc_zone_pressure_relief(nil, 0)
         }
         return total
+    }
+
+    public func details(_ tool: Tool, period: DetailPeriod, now: Date = Date()) throws -> ToolDetails {
+        var cal = Calendar(identifier: .iso8601)
+        cal.timeZone = .current
+        let today = cal.startOfDay(for: now)
+        let since: Date = switch period {
+        case .today: today
+        case .week: cal.dateInterval(of: .weekOfYear, for: now)?.start ?? today
+        case .last30: cal.date(byAdding: .day, value: -29, to: today)!
+        case .all: Date(timeIntervalSince1970: 0)
+        }
+        var d = ToolDetails(tool: tool, period: period, since: since, firstActivity: try store.firstActivity(tool),
+                            pricingChecked: pricing.checked)
+        var models: [String: DetailRow] = [:], projects: [String: DetailRow] = [:], unpriced: [String: DetailRow] = [:]
+        func add(_ rows: inout [String: DetailRow], _ name: String, _ r: UsageRecord, _ micros: Double?) {
+            var row = rows[name] ?? DetailRow(name: name)
+            row.requests += 1
+            row.prompt += r.promptTokens
+            row.output += r.output
+            if let micros { row.micros = (row.micros ?? 0) + micros }
+            rows[name] = row
+        }
+        try store.forEachRequest(tool, since: since) { r in
+            d.requests += 1
+            d.input += r.input; d.cacheWrite5m += r.cacheWrite5m; d.cacheWrite1h += r.cacheWrite1h
+            d.cacheRead += r.cacheRead; d.output += r.output; d.thinking += r.thinking
+            let parts = pricing.costParts(r)
+            if let parts { d.cost += parts; d.pricedRequests += 1 }
+            let model = pricing.displayName(for: r.model)
+            add(&models, model, r, parts?.total)
+            add(&projects, (r.project.map { ($0 as NSString).lastPathComponent }).flatMap { $0.isEmpty ? nil : $0 } ?? "（未知）", r, parts?.total)
+            if parts == nil { add(&unpriced, model, r, nil) }
+        }
+        let order: (DetailRow, DetailRow) -> Bool = { ($0.micros ?? -1, $0.output) > ($1.micros ?? -1, $1.output) }
+        d.models = models.values.sorted(by: order)
+        d.projects = projects.values.sorted(by: order)
+        d.unpriced = unpriced.values.sorted { $0.requests > $1.requests }
+        return d
     }
 
     public func summary(_ tool: Tool, now: Date = Date(), calendar inCal: Calendar = .current) throws -> ToolSummary {

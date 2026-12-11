@@ -89,8 +89,18 @@ public struct PricingTable: Codable, Sendable {
         return model(for: name)?.name ?? name
     }
 
-    /// API-equivalent cost in micro-dollars, or nil when the model has no public price.
-    public func costMicros(_ r: UsageRecord) -> Int64? {
+    /// What one request would cost on the API, split by kind of token (micro-dollars, unrounded).
+    public struct CostParts: Sendable, Equatable {
+        public var input = 0.0, cacheWrite = 0.0, cacheRead = 0.0, output = 0.0
+        public var total: Double { input + cacheWrite + cacheRead + output }
+        public init() {}
+        public static func += (a: inout CostParts, b: CostParts) {
+            a.input += b.input; a.cacheWrite += b.cacheWrite; a.cacheRead += b.cacheRead; a.output += b.output
+        }
+    }
+
+    /// nil when the model has no public price.
+    public func costParts(_ r: UsageRecord) -> CostParts? {
         guard let m = model(for: r.model) else { return nil }
         let day = Self.dayString(r.timestamp)
         guard let entry = m.prices.first(where: { e in
@@ -98,16 +108,23 @@ public struct PricingTable: Codable, Sendable {
         }) else { return nil }
         var rates = entry.base
         if let lc = entry.longContext, r.promptTokens > lc.overPromptTokens {
+            // The whole request pays the long-context prices, cached part included.
             rates = PriceRates(input: lc.input, cacheWrite5m: lc.cacheWrite5m, cacheWrite1h: lc.cacheWrite1h, cacheRead: lc.cacheRead, output: lc.output)
         }
+        // Dollars per million tokens × tokens = micro-dollars.
+        var p = CostParts()
+        p.input = Double(r.input) * rates.input
         // Tools that report cache writes (Claude) have cache-write prices; others never report them.
-        let dollars =
-            Double(r.input) * rates.input +
-            Double(r.cacheWrite5m) * (rates.cacheWrite5m ?? rates.input) +
-            Double(r.cacheWrite1h) * (rates.cacheWrite1h ?? rates.input) +
-            Double(r.cacheRead) * rates.cacheRead +
-            Double(r.output) * rates.output
-        return Int64((dollars).rounded())   // dollars per million tokens * tokens = micro-dollars
+        p.cacheWrite = Double(r.cacheWrite5m) * (rates.cacheWrite5m ?? rates.input)
+            + Double(r.cacheWrite1h) * (rates.cacheWrite1h ?? rates.input)
+        p.cacheRead = Double(r.cacheRead) * rates.cacheRead
+        p.output = Double(r.output) * rates.output
+        return p
+    }
+
+    /// API-equivalent cost in micro-dollars, or nil when the model has no public price.
+    public func costMicros(_ r: UsageRecord) -> Int64? {
+        costParts(r).map { Int64($0.total.rounded()) }
     }
 
     private static let dayFormatter: DateFormatter = {

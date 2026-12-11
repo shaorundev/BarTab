@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import BarTabCore
 
 /// Development aid: `BarTab.app/Contents/MacOS/BarTab --preview` also shows the panel in an
 /// ordinary window, so it can be inspected and screenshotted without clicking the menu bar.
@@ -65,6 +66,25 @@ enum Snapshot {
                 sheet.draw(in: NSRect(origin: .zero, size: sheet.size))
                 NSGraphicsContext.restoreGraphicsState()
                 try? rep.representation(using: .png, properties: [:])?.write(to: out)
+                exit(0)
+            }
+            if let i = args.firstIndex(of: "--details"), i + 1 < args.count, let raw = Int(args[i + 1]), let tool = Tool(rawValue: raw) {
+                let period = args.firstIndex(of: "--period").flatMap { $0 + 1 < args.count ? DetailPeriod(rawValue: args[$0 + 1]) : nil } ?? .week
+                guard let d = await model.details(tool, period: period) else { exit(1) }
+                let view = HStack(alignment: .top, spacing: 0) {
+                    DetailsSidebar(tools: model.visibleTools, selected: tool) { _ in }.frame(maxHeight: .infinity)
+                    Divider()
+                    DetailsContent(details: d, period: .constant(period))
+                }
+                .frame(width: 800)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(dark ? Color(white: 0.16) : Color(white: 0.97))
+                .environment(\.colorScheme, dark ? .dark : .light)
+                let r = ImageRenderer(content: view)
+                r.scale = 2
+                if let cg = r.cgImage {
+                    try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: out)
+                }
                 exit(0)
             }
             let view = PanelView(model: model)

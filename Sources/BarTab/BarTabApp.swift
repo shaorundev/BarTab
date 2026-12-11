@@ -14,6 +14,11 @@ struct BarTabApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        Window("BarTab 详情", id: "details") {
+            DetailsView(model: model)
+        }
+        .windowResizability(.contentSize)
+
         Window("BarTab 设置", id: "settings") {
             SettingsView(model: model)
         }

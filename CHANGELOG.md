@@ -3,6 +3,12 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 版本规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 
+## Unreleased
+
+- Details window (panel → 详情): per tool and period (today / this week / last 30 days / all), API-equivalent cost split into uncached input, cache writes, cache reads and output; breakdown by model and by project; how the cost is computed and what is not priced
+- Codex: empty token_count events written after a context compaction are no longer stored as requests
+- `make verify-cost` recomputes every stored cost from the raw logs
+
 ## [Unreleased]
 
 ## [0.1.0] - 未发布

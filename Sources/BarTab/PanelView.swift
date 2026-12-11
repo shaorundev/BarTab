@@ -62,6 +62,10 @@ struct PanelView: View {
         HStack(spacing: 8) {
             Text("BarTab \(AppInfo.version)").font(.caption).foregroundStyle(.tertiary)
             Spacer()
+            Button("详情") {
+                NSApp.activate(ignoringOtherApps: true)
+                openWindow(id: "details")
+            }
             Button("设置") {
                 NSApp.activate(ignoringOtherApps: true)
                 openWindow(id: "settings")

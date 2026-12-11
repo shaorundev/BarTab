@@ -239,6 +239,20 @@ public final class Store {
         return Date(timeIntervalSince1970: TimeInterval(s.int(0)))
     }
 
+    /// Every stored request of a tool since a moment, oldest first (for the details window).
+    public func forEachRequest(_ tool: Tool, since: Date, _ body: (UsageRecord) -> Void) throws {
+        let s = try db.prepare("""
+        SELECT dedupe, ts, model, project, session, input, cache_write_5m, cache_write_1h, cache_read, output, thinking
+        FROM requests WHERE tool = ? AND ts >= ? ORDER BY ts
+        """).bind(tool.rawValue, Int64(since.timeIntervalSince1970))
+        while try s.step() {
+            body(UsageRecord(tool: tool, dedupeKey: s.string(0) ?? "", timestamp: Date(timeIntervalSince1970: TimeInterval(s.int(1))),
+                             model: s.string(2) ?? "unknown", project: s.string(3), session: s.string(4),
+                             input: s.int(5), cacheWrite5m: s.int(6), cacheWrite1h: s.int(7), cacheRead: s.int(8),
+                             output: s.int(9), thinking: s.int(10)))
+        }
+    }
+
     public func firstActivity(_ tool: Tool) throws -> Date? {
         let s = try db.prepare("SELECT MIN(ts) FROM requests WHERE tool = ?").bind(tool.rawValue)
         guard try s.step(), !s.isNull(0) else { return nil }

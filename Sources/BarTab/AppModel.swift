@@ -77,6 +77,11 @@ final class AppModel {
         }
     }
 
+    func details(_ tool: Tool, period: DetailPeriod) async -> ToolDetails? {
+        guard let engine else { return nil }
+        return try? await engine.details(tool, period: period)
+    }
+
     /// Cheap: a handful of indexed queries. Called when the panel opens so "today" stays right.
     func refreshAll() async {
         for tool in Tool.allCases { await refresh(tool) }
