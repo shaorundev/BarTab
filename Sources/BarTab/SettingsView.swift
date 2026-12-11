@@ -43,7 +43,7 @@ struct SettingsView: View {
             } header: {
                 Text("菜单栏")
             } footer: {
-                Text("每个工具一个数字，用工具的颜色区分，顺序同上。")
+                Text("每个工具上面是名字、下面是数字，用竖线隔开，顺序同上。")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

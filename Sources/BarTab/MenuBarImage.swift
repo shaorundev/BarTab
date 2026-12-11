@@ -24,10 +24,10 @@ struct MenuBarItem: Equatable {
 }
 
 /// The menu bar item is a single image (a menu bar label can show only one), drawn by hand:
-/// plain numbers, told apart by color alone, in the panel's order.
+/// for each tool its name above its number, tools separated by thin vertical lines.
 @MainActor
 enum MenuBarImage {
-    static let height: CGFloat = 18
+    static let height: CGFloat = 22
 
     static func texts(_ style: MenuBarStyle, items: [MenuBarItem]) -> [(Tool, String)] {
         switch style {
@@ -50,20 +50,38 @@ enum MenuBarImage {
             img.isTemplate = true
             return img
         }
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 12.5, weight: .semibold)
-        let between: CGFloat = 9
-        let strings = parts.map { $0.1 as NSString }
-        let widths = strings.map { ceil($0.size(withAttributes: [.font: font]).width) }
-        let width = widths.reduce(0, +) + between * CGFloat(parts.count - 1)
+        let nameFont = NSFont.systemFont(ofSize: 9, weight: .medium)
+        let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
+        let pad: CGFloat = 7          // from a divider to the text on either side
+        let lineGap: CGFloat = 2.5    // between the number's cap height and the name's baseline
+        let names = parts.map { $0.0.displayName as NSString }
+        let values = parts.map { $0.1 as NSString }
+        let columns = parts.indices.map { i in
+            ceil(max(names[i].size(withAttributes: [.font: nameFont]).width,
+                     values[i].size(withAttributes: [.font: valueFont]).width))
+        }
+        let width = columns.reduce(0, +) + CGFloat(parts.count - 1) * (pad * 2 + 1)
 
         let img = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
+            // Center the ink: number baseline to name cap height. draw(at:) takes the bottom of the
+            // line box, |descender| below the baseline.
+            let block = valueFont.capHeight + lineGap + nameFont.capHeight
+            let valueBase = (height - block) / 2
+            let nameBase = valueBase + valueFont.capHeight + lineGap
+            let nameColor = NSColor.labelColor.withAlphaComponent(0.62)
+            let rule = NSColor.labelColor.withAlphaComponent(0.25)
             var x: CGFloat = 0
-            // draw(at:) puts the point at the bottom of the line, |descender| below the baseline.
-            // Center the digits themselves (baseline to cap height), not the whole line box.
-            let y = (height - font.capHeight) / 2 + font.descender
-            for (i, p) in parts.enumerated() {
-                strings[i].draw(at: NSPoint(x: x, y: y), withAttributes: [.font: font, .foregroundColor: p.0.nsColor])
-                x += widths[i] + between
+            for i in parts.indices {
+                if i > 0 {
+                    rule.setFill()
+                    NSRect(x: x + pad, y: valueBase, width: 1, height: block).fill()
+                    x += pad * 2 + 1
+                }
+                names[i].draw(at: NSPoint(x: x, y: nameBase + nameFont.descender),
+                              withAttributes: [.font: nameFont, .foregroundColor: nameColor])
+                values[i].draw(at: NSPoint(x: x, y: valueBase + valueFont.descender),
+                               withAttributes: [.font: valueFont, .foregroundColor: parts[i].0.nsColor])
+                x += columns[i]
             }
             return true
         }
@@ -74,7 +92,7 @@ enum MenuBarImage {
     /// Development aid: every style, on a light and a dark menu bar, one PNG.
     static func previewSheet(items: [MenuBarItem]) -> NSImage {
         let styles = MenuBarStyle.allCases
-        let rowH: CGFloat = 30, labelW: CGFloat = 96, colW: CGFloat = 200
+        let rowH: CGFloat = 34, labelW: CGFloat = 96, colW: CGFloat = 300
         let size = NSSize(width: labelW + colW * 2, height: rowH * CGFloat(styles.count) + 24)
         return NSImage(size: size, flipped: true) { _ in
             NSColor.windowBackgroundColor.setFill(); NSRect(origin: .zero, size: size).fill()
