@@ -11,6 +11,7 @@ final class AppModel {
     private(set) var errorText: String?
     private(set) var pricingChecked: String = PricingTable.bundled.checked
     let system = SystemMonitor()
+    let menuBarGuard = MenuBarGuard()
 
     var order: [Tool] { didSet { savePrefs() } }
     var menuBarStyle: MenuBarStyle {
@@ -35,6 +36,7 @@ final class AppModel {
         hidden = Set((d.array(forKey: "hiddenTools") as? [Int])?.compactMap(Tool.init(rawValue:)) ?? [])
         menuBarStyle = d.string(forKey: "menuBarStyle").flatMap(MenuBarStyle.init(rawValue:)) ?? .todayCost
         Task(priority: .utility) { await self.start() }
+        if !Snapshot.isActive { menuBarGuard.start() }
         if CommandLine.arguments.contains("--preview") { PreviewWindow.show(model: self) }
         Snapshot.runIfRequested(model: self)
     }

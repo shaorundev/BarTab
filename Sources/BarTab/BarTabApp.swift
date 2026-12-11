@@ -7,10 +7,12 @@ struct BarTabApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(get: { model.menuBarGuard.inserted },
+                                         set: { model.menuBarGuard.inserted = $0 })) {
             PanelView(model: model)
         } label: {
-            Image(nsImage: MenuBarImage.render(model.menuBarStyle, items: model.menuBarItems))
+            Image(nsImage: MenuBarImage.render(model.menuBarStyle, items: model.menuBarItems,
+                                               compact: model.menuBarGuard.compact))
         }
         .menuBarExtraStyle(.window)
 

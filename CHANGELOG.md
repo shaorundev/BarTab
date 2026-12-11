@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- The menu bar item keeps itself visible: when macOS hides it (no room, under the notch), it moves to the right-hand side of the bar, and if still hidden switches to one compact line; it is put back if removed
 - Weekly quotas show what is left (剩余 87%) and the bar shrinks as it is used; shorter windows still show used
 - Menu bar: each tool shows its name above its number, tools separated by thin vertical lines
 - Details window redesigned as a dashboard: KPI cards, cost trend chart (hourly for today, daily otherwise, hover for values), cost composition donut, ranked models and projects

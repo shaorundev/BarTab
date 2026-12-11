@@ -43,13 +43,14 @@ enum MenuBarImage {
         }
     }
 
-    static func render(_ style: MenuBarStyle, items: [MenuBarItem]) -> NSImage {
+    static func render(_ style: MenuBarStyle, items: [MenuBarItem], compact: Bool = false) -> NSImage {
         let parts = texts(style, items: items)
         guard !parts.isEmpty else {
             let img = NSImage(systemSymbolName: "chart.line.uptrend.xyaxis", accessibilityDescription: "用量")!
             img.isTemplate = true
             return img
         }
+        if compact { return renderCompact(parts) }
         let nameFont = NSFont.systemFont(ofSize: 8.5, weight: .medium)
         let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .bold)
         let pad: CGFloat = 8          // from a divider to the text on either side
@@ -84,6 +85,26 @@ enum MenuBarImage {
                 values[i].draw(at: NSPoint(x: x, y: valueBase + valueFont.descender),
                                withAttributes: [.font: valueFont, .foregroundColor: parts[i].0.nsColor])
                 x += columns[i]
+            }
+            return true
+        }
+        img.accessibilityDescription = parts.map { "\($0.0.displayName) \($0.1)" }.joined(separator: "，")
+        return img
+    }
+
+    /// One line of numbers in the tools' colors, no names: for a crowded menu bar.
+    private static func renderCompact(_ parts: [(Tool, String)]) -> NSImage {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .bold)
+        let gap: CGFloat = 6
+        let strings = parts.map { $0.1 as NSString }
+        let widths = strings.map { ceil($0.size(withAttributes: [.font: font]).width) }
+        let width = widths.reduce(0, +) + gap * CGFloat(parts.count - 1)
+        let img = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
+            let y = (height - font.capHeight) / 2 + font.descender
+            var x: CGFloat = 0
+            for (i, p) in parts.enumerated() {
+                strings[i].draw(at: NSPoint(x: x, y: y), withAttributes: [.font: font, .foregroundColor: p.0.nsColor])
+                x += widths[i] + gap
             }
             return true
         }
