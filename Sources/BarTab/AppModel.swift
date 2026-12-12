@@ -135,6 +135,20 @@ final class AppModel {
         }
     }
 
+    /// The refresh button: read whatever is new in every tool's logs now, without waiting for the
+    /// file watcher, then recompute the totals.
+    func syncNow() async {
+        guard let engine, indexing.isEmpty else { return }
+        errorText = nil
+        for tool in order {
+            pending[tool]?.cancel()
+            indexing.insert(tool)
+            await engine.sync(tool)
+            indexing.remove(tool)
+            await refresh(tool)
+        }
+    }
+
     func details(_ tool: Tool, period: DetailPeriod) async -> ToolDetails? {
         guard let engine else { return nil }
         return try? await engine.details(tool, period: period)

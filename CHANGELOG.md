@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Refresh button (⌘R) in the panel: reads new usage now instead of waiting for the file watcher
 - Price GPT-6.3 Astra (same list price as GPT-6.2 Astra)
 
 - Menu bar width is yours to choose: per-tool "show in menu bar", a one-number 今日合计 style, and a compact one-line option

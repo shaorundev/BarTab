@@ -58,6 +58,16 @@ struct PanelView: View {
             }
             .font(.caption).foregroundStyle(.secondary)
             .frame(minWidth: 52, alignment: .trailing)
+            Button {
+                Task { await model.syncNow() }
+            } label: {
+                Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(.secondary)
+            .disabled(model.isIndexing)
+            .help("刷新：立即读取新的使用记录")
+            .keyboardShortcut("r", modifiers: .command)
         }
         .padding(.bottom, 10)
     }
