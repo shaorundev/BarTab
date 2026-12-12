@@ -7,8 +7,8 @@
 
 let pricingJSON = #"""
 {
-  "version": "2026-12-11.1",
-  "checked": "2026-12-11",
+  "version": "2026-12-12.1",
+  "checked": "2026-12-12",
   "sources": {
     "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
     "openai": "https://developers.openai.com/api/docs/pricing",
@@ -44,6 +44,9 @@ let pricingJSON = #"""
     { "id": "claude-haiku-4-5", "name": "Claude Haiku 4.5", "provider": "anthropic",
       "prices": [{ "input": 1, "cacheWrite5m": 1.25, "cacheWrite1h": 2, "cacheRead": 0.10, "output": 5 }] },
 
+    { "id": "gpt-6-3-astra", "name": "GPT-6.3 Astra", "provider": "openai",
+      "prices": [{ "input": 8, "cacheRead": 0.40, "output": 40,
+                   "longContext": { "overPromptTokens": 272000, "input": 16, "cacheRead": 0.80, "output": 60 } }] },
     { "id": "gpt-6-2-astra", "name": "GPT-6.2 Astra", "provider": "openai",
       "prices": [{ "input": 8, "cacheRead": 0.40, "output": 40,
                    "longContext": { "overPromptTokens": 272000, "input": 16, "cacheRead": 0.80, "output": 60 } }] },

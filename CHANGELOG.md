@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Price GPT-6.3 Astra (same list price as GPT-6.2 Astra)
+
 - Menu bar width is yours to choose: per-tool "show in menu bar", a one-number 今日合计 style, and a compact one-line option
 - When macOS hides the menu bar item (no room, under the notch) or it is removed, BarTab shows a Dock icon that opens the panel, and says why once; it never moves itself or pushes other apps' items aside
 - Weekly quotas show what is left (剩余 87%) and the bar shrinks as it is used; shorter windows still show used
