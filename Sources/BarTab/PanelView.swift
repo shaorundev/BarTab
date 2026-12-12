@@ -360,9 +360,10 @@ struct QuotaLine: View {
     var body: some View {
         let expired = quota.resetsAt <= now
         HStack(spacing: 8) {
-            Text(Format.windowName(quota.windowMinutes)).foregroundStyle(.secondary)
+            // Words never truncate: the bar takes whatever width is left.
+            Text(Format.windowName(quota.windowMinutes)).foregroundStyle(.secondary).fixedSize()
             if !expired {
-                Text(Format.quotaValue(quota)).fontWeight(.semibold).monospacedDigit()
+                Text(Format.quotaValue(quota)).fontWeight(.semibold).monospacedDigit().fixedSize()
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
@@ -374,7 +375,7 @@ struct QuotaLine: View {
                 .frame(height: 5)
                 .frame(maxHeight: .infinity)
             }
-            .frame(minWidth: 40)
+            .frame(minWidth: 24)
             Text(expired ? "已重置，等待新数据" : Format.resetsIn(quota.resetsAt, now: now))
                 .foregroundStyle(.secondary).fixedSize()
         }
@@ -392,8 +393,8 @@ struct QuotaChip: View {
         let expired = quota.resetsAt <= now
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
-                Text(Format.shortWindowName(quota.windowMinutes)).foregroundStyle(.secondary)
-                Text(expired ? "已重置" : Format.quotaValue(quota)).fontWeight(.semibold).monospacedDigit()
+                Text(Format.shortWindowName(quota.windowMinutes)).foregroundStyle(.secondary).fixedSize()
+                Text(expired ? "已重置" : Format.quotaValue(quota)).fontWeight(.semibold).monospacedDigit().fixedSize()
                 Spacer(minLength: 4)
                 if !expired { Text(Format.shortResetsIn(quota.resetsAt, now: now)).foregroundStyle(.secondary).monospacedDigit() }
             }
