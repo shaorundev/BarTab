@@ -20,11 +20,25 @@ struct VisualEffect: NSViewRepresentable {
     }
 }
 
-/// BarTab's mark: three bars in the three tools' colors on a dark rounded square.
+/// BarTab's mark: the app icon. The icon file keeps the standard margin around its rounded
+/// square, so it is drawn larger than `size` for the square itself to be `size`.
 struct BrandMark: View {
     var size: CGFloat = 26
 
+    static let icon: NSImage? = Bundle.main.url(forResource: "AppIcon", withExtension: "icns").flatMap(NSImage.init(contentsOf:))
+
     var body: some View {
+        if let icon = Self.icon {
+            Image(nsImage: icon).resizable().interpolation(.high)
+                .frame(width: size * 1024 / 824, height: size * 1024 / 824)
+                .frame(width: size, height: size)
+        } else {
+            drawn
+        }
+    }
+
+    /// Used when running outside the app bundle (swift run), where there is no icon file.
+    @ViewBuilder private var drawn: some View {
         let colors: [Color] = [Color(red: 0.231, green: 0.482, blue: 0.941),
                                Color(red: 0.063, green: 0.639, blue: 0.498),
                                Color(red: 0.851, green: 0.467, blue: 0.341)]

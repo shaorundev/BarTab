@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- App icon: a receipt whose line items are the three tools' bars (a bar chart and a bar tab), on navy; also the mark in the panel, details and settings. `make icon` rebuilds it from its artwork
 - Panel: each tool on its own rounded card, today's cost in the tool's color, the BarTab mark in the header, and quiet pill buttons (详情, 设置, quit) that light up under the pointer
 - Details window edge to edge: no title bar strip, a translucent sidebar under the window buttons, and a header that stays put while the dashboard scrolls
 - Settings redone with tabs (工具 / 菜单栏 / 通用 / 关于): per-tool panel and menu bar switches, menu bar styles chosen from live previews with their widths

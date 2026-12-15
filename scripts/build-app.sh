@@ -30,6 +30,7 @@ sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/" \
     -e "s/__BUILD_NUMBER__/$BUILD_NUMBER/" \
     -e "s/__DISPLAY_VERSION__/$DISPLAY_VERSION/" \
     Resources/Info.plist > "$app/Contents/Info.plist"
+cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 

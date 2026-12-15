@@ -4,7 +4,7 @@ TEST_FLAGS := $(if $(findstring CommandLineTools,$(shell xcode-select -p 2>/dev/
   -Xswiftc -F -Xswiftc $(CLT)/Frameworks -Xlinker -F -Xlinker $(CLT)/Frameworks \
   -Xlinker -rpath -Xlinker $(CLT)/Frameworks -Xlinker -rpath -Xlinker $(CLT)/usr/lib,)
 
-.PHONY: build test integration verify-cost app universal run version clean
+.PHONY: build test integration verify-cost app universal run version clean icon
 
 build:
 	swift build
@@ -36,3 +36,7 @@ version:
 
 clean:
 	rm -rf .build build
+
+# Rebuild the app icon from its artwork (a full-bleed 1024x1024 PNG, generated with Codex).
+icon:
+	swift scripts/make-icon.swift Resources/AppIcon-artwork.png Resources/AppIcon.icns
