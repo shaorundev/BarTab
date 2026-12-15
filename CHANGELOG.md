@@ -3,37 +3,39 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 版本规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 
-## Unreleased
-
-- App icon: a receipt whose line items are the three tools' bars (a bar chart and a bar tab), on navy; also the mark in the panel, details and settings. `make icon` rebuilds it from its artwork
-- Panel: each tool on its own rounded card, today's cost in the tool's color, the BarTab mark in the header, and quiet pill buttons (详情, 设置, quit) that light up under the pointer
-- Details window edge to edge: no title bar strip, a translucent sidebar under the window buttons, and a header that stays put while the dashboard scrolls
-- Settings redone with tabs (工具 / 菜单栏 / 通用 / 关于): per-tool panel and menu bar switches, menu bar styles chosen from live previews with their widths
-- Tools with no records on this Mac are left out of the panel and details window until they have some; with none at all, the panel says so
-- A tool installed or first used while BarTab runs is found without a restart (when the panel opens, on refresh, and every 10 minutes)
-- Refresh button (⌘R) in the panel: reads new usage now instead of waiting for the file watcher
-- Price GPT-6.3 Astra (same list price as GPT-6.2 Astra)
-
-- Menu bar width is yours to choose: per-tool "show in menu bar", a one-number 今日合计 style, and a compact one-line option
-- When macOS hides the menu bar item (no room, under the notch) or it is removed, BarTab shows a Dock icon that opens the panel, and says why once; it never moves itself or pushes other apps' items aside
-- Weekly quotas show what is left (剩余 87%) and the bar shrinks as it is used; shorter windows still show used
-- Menu bar: each tool shows its name above its number, tools separated by thin vertical lines
-- Details window redesigned as a dashboard: KPI cards, cost trend chart (hourly for today, daily otherwise, hover for values), cost composition donut, ranked models and projects
-- Details window (panel → 详情): per tool and period (today / this week / last 30 days / all), API-equivalent cost split into uncached input, cache writes, cache reads and output; breakdown by model and by project; how the cost is computed and what is not priced
-- Codex: empty token_count events written after a context compaction are no longer stored as requests
-- `make verify-cost` recomputes every stored cost from the raw logs
-
 ## [Unreleased]
 
 ## [0.1.0] - 未发布
 
-### 新增
-- 菜单栏：Antigravity、Codex、Claude Code 今日的 API 等价费用，用工具颜色区分；可改为今日输出或额度。
-- 面板：每个工具今天 / 本周 / 累计的输出和 API 等价费用，近 30 天每日输出趋势，本周前三的模型和项目。
-- 面板顶部系统监控：CPU、内存、GPU、网络速度、磁盘可用空间，只在面板打开时采样。
-- Codex 周额度：从 Codex 本地日志读取的精确百分比和重置时间。
-- 本地历史库：`~/Library/Application Support/BarTab/usage.sqlite`，工具自己清理日志后历史仍在。
-- 官方 API 单价表（Anthropic / OpenAI / Google，2026-12-11 核对）。
-- 设置：拖动调整工具顺序、隐藏工具、菜单栏显示内容、登录时启动。
-- 低占用：FSEvents 事件驱动、增量读取，空闲时不轮询。
-- 不修改其他软件：只读 Claude Code / Codex 日志；Antigravity 数据库用不可变模式或 APFS 克隆副本读取。
+第一个公开版本。
+
+### 菜单栏
+- 显示 Antigravity、Codex、Claude Code 今天的 API 等价费用：上面是工具名、下面是金额，每个工具一种颜色，用竖线隔开。
+- 四种样式：今日 API 等价、今日合计（只有一个数字）、今日输出、额度；任何样式都可以改成单行紧凑显示。每个工具可以单独选择是否出现在菜单栏。
+- 菜单栏放不下、被 macOS 隐藏或被拖出菜单栏时，BarTab 会临时出现在 Dock 里，点一下就能打开面板，并在第一次时说明原因；它不会挪动自己，也不会挤掉其他软件的图标。
+
+### 面板
+- 每个工具一张卡片：今天 / 本周 / 累计的输出和 API 等价费用，近 30 天每日输出趋势（悬停看当天数值），本周主要模型和项目。
+- Codex 周额度：剩余百分比、进度条和重置时间，来自 Codex 本地日志里的精确数字。
+- 顶部系统监控：CPU、内存、GPU、网络速度、磁盘可用空间，只在面板打开时采样。
+- 刷新按钮（面板打开时也可以按 ⌘R）：立即读取新记录。
+- 这台 Mac 上没有记录的工具自动隐藏，有了记录后自动出现；BarTab 运行期间才安装或第一次使用的工具也能发现，不用重启。
+
+### 详情窗口
+- 按工具和时间段（今天、本周、近 30 天、累计）查看：费用走势、费用组成（未缓存输入、缓存写入、缓存读取、输出）、按模型和按项目的排行，以及计算说明。
+
+### 设置
+- 工具：拖动排序，分别控制是否显示在面板和菜单栏。
+- 菜单栏：用实时预览挑选样式，并显示每种样式占的宽度。
+- 通用：登录时启动。关于：版本、单价核对日期和来源。
+
+### 计算方式
+- 只显示精确数字，不估算：从各工具的本地日志读取每一次请求的 token。
+- API 等价费用按 Anthropic、OpenAI、Google 官网的 API 标准单价折算（2026-12-12 核对），包括长上下文分档和按日期变化的价格；没有公开单价的模型不计入。
+- "本周"是自然周，从周一 00:00 开始。
+- 本地历史库 `~/Library/Application Support/BarTab/usage.sqlite`：工具自己清理旧日志后，历史仍然保留。
+
+### 安全与隐私
+- 只读取本机日志，不联网，不读取任何登录凭据。
+- 不修改其他软件的任何文件和设置：Claude Code、Codex 的日志只读；Antigravity 的数据库用不可变模式打开，正在写入时读取 APFS 克隆的副本。
+- 低占用：文件变化时才读取，只读新增的部分，空闲时不轮询。
