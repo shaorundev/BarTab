@@ -49,6 +49,12 @@ final class SystemMonitor {
     }
 
     private func sample() {
+        if Demo.isActive {      // fixed, made-up numbers: the demo shows nothing about this Mac
+            let gb: UInt64 = 1 << 30
+            now = Snapshot(cpu: 0.18, memoryUsed: 11 * gb + gb / 5, memoryTotal: 24 * gb, gpu: 0.07,
+                           down: 1_240_000, up: 86_000, diskFree: 412 * 1_000_000_000, diskTotal: 994 * 1_000_000_000)
+            return
+        }
         var s = now
         s.cpu = cpuUsage()
         (s.memoryUsed, s.memoryTotal) = memory()

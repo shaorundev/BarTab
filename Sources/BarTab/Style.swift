@@ -206,6 +206,7 @@ enum AppInfo {
     /// Internal builds read "0.1.0-dev.12+a1b2c3d"; releases read "0.1.0".
     static var version: String {
         let info = Bundle.main.infoDictionary ?? [:]
+        if Demo.isActive { return (info["CFBundleShortVersionString"] as? String) ?? "0.1.0" }
         return (info["BTDisplayVersion"] as? String) ?? (info["CFBundleShortVersionString"] as? String) ?? "dev"
     }
 }

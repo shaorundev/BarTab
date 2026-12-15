@@ -29,6 +29,25 @@ enum PreviewWindow {
 @MainActor
 enum Snapshot {
     static let isActive = CommandLine.arguments.contains("--snapshot")
+
+    /// Shows `root` in a real window offscreen and returns the window server's picture of it, so
+    /// AppKit controls draw as they do on screen. `fit` sizes the window to its content.
+    static func capture(_ root: AnyView, size: NSSize, borderless: Bool, fit: Bool, dark: Bool) async -> CGImage? {
+        let host = NSHostingView(rootView: root.environment(\.colorScheme, dark ? .dark : .light))
+        let win = NSWindow(contentRect: NSRect(origin: NSPoint(x: -6000, y: -6000), size: size),
+                           styleMask: borderless ? [.borderless] : [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                           backing: .buffered, defer: false)
+        win.titlebarAppearsTransparent = true
+        win.titleVisibility = .hidden
+        win.isReleasedWhenClosed = false
+        win.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        win.contentView = host
+        if fit { win.setContentSize(host.fittingSize) }
+        win.orderFrontRegardless()
+        try? await Task.sleep(for: .seconds(2))
+        defer { win.orderOut(nil) }
+        return ownWindowImage(win)
+    }
     static func runIfRequested(model: AppModel) {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count else { return }
@@ -68,6 +87,11 @@ enum Snapshot {
                 try? rep.representation(using: .png, properties: [:])?.write(to: out)
                 exit(0)
             }
+            if let i = args.firstIndex(of: "--reel") {
+                _ = i
+                await DemoReel.render(model: model, to: out, dark: dark)
+                exit(0)
+            }
             if let i = args.firstIndex(of: "--window"), i + 1 < args.count {
                 // A real window, offscreen, so AppKit controls (switches, forms) draw as they do.
                 let tab = args.firstIndex(of: "--tab").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 0
@@ -82,27 +106,9 @@ enum Snapshot {
                 } else {
                     root = AnyView(DetailsView(model: model, initialTool: Tool(rawValue: tab)))
                 }
-                let host = NSHostingView(rootView: root.environment(\.colorScheme, dark ? .dark : .light))
-                let win = NSWindow(contentRect: NSRect(origin: NSPoint(x: -6000, y: -6000), size: size),
-                                   styleMask: args[i + 1] == "panel" ? [.borderless]
-                                       : [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-                                   backing: .buffered, defer: false)
-                win.titlebarAppearsTransparent = true
-                win.titleVisibility = .hidden
-                win.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                win.contentView = host
-                if args[i + 1] != "details" { win.setContentSize(host.fittingSize) }
-                win.orderFrontRegardless()
-                try? await Task.sleep(for: .seconds(2))
-                // The window server's copy of BarTab's own window, as composited on screen.
-                if let cg = ownWindowImage(win) {
-                    try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: out)
-                } else {
-                    let frameView = win.contentView!.superview!
-                    let rep = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds)!
-                    frameView.cacheDisplay(in: frameView.bounds, to: rep)
-                    try? rep.representation(using: .png, properties: [:])?.write(to: out)
-                }
+                let image = await Snapshot.capture(root, size: size, borderless: args[i + 1] == "panel",
+                                                   fit: args[i + 1] != "details", dark: dark)
+                if let image { try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: out) }
                 exit(0)
             }
             if let i = args.firstIndex(of: "--details"), i + 1 < args.count, let raw = Int(args[i + 1]), let tool = Tool(rawValue: raw) {
@@ -136,6 +142,6 @@ enum Snapshot {
 /// Development aid only. Deprecated in favor of ScreenCaptureKit, which would need the screen
 /// recording permission; an app may still read its own windows this way without it. (The
 /// compiler warns here; it is the one deprecation warning in the build, and it is expected.)
-private func ownWindowImage(_ win: NSWindow) -> CGImage? {
+func ownWindowImage(_ win: NSWindow) -> CGImage? {
     CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(win.windowNumber), [.boundsIgnoreFraming, .bestResolution])
 }

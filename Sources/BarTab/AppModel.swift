@@ -50,7 +50,8 @@ final class AppModel {
     @ObservationIgnored private var resetTimer: Timer?
 
     init() {
-        let d = UserDefaults.standard
+        // The demo never reads (or, in savePrefs, writes) the user's settings.
+        let d = Demo.isActive ? UserDefaults(suiteName: "bartab-demo-\(UUID().uuidString)")! : UserDefaults.standard
         let saved = (d.array(forKey: "toolOrder") as? [Int])?.compactMap(Tool.init(rawValue:)) ?? []
         order = saved + Tool.defaultOrder.filter { !saved.contains($0) }
         hidden = Set((d.array(forKey: "hiddenTools") as? [Int])?.compactMap(Tool.init(rawValue:)) ?? [])
@@ -67,6 +68,7 @@ final class AppModel {
     }
 
     private func savePrefs() {
+        guard !Demo.isActive else { return }
         UserDefaults.standard.set(order.map(\.rawValue), forKey: "toolOrder")
         UserDefaults.standard.set(hidden.map(\.rawValue), forKey: "hiddenTools")
         UserDefaults.standard.set(notInMenuBar.map(\.rawValue), forKey: "menuBarHiddenTools")
@@ -116,7 +118,9 @@ final class AppModel {
 
     private func start() async {
         do {
-            engine = try UsageEngine(storePath: try Store.defaultPath())
+            engine = Demo.isActive
+                ? try UsageEngine(storePath: try Demo.seededStore(), sources: Demo.sources())
+                : try UsageEngine(storePath: try Store.defaultPath())
         } catch {
             errorText = "无法打开数据库：\(error)"
             return

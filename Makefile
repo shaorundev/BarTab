@@ -4,7 +4,7 @@ TEST_FLAGS := $(if $(findstring CommandLineTools,$(shell xcode-select -p 2>/dev/
   -Xswiftc -F -Xswiftc $(CLT)/Frameworks -Xlinker -F -Xlinker $(CLT)/Frameworks \
   -Xlinker -rpath -Xlinker $(CLT)/Frameworks -Xlinker -rpath -Xlinker $(CLT)/usr/lib,)
 
-.PHONY: build test integration verify-cost app universal run version clean icon
+.PHONY: build test integration verify-cost app universal run version clean icon demo
 
 build:
 	swift build
@@ -40,3 +40,7 @@ clean:
 # Rebuild the app icon from its artwork (a full-bleed 1024x1024 PNG, generated with Codex).
 icon:
 	swift scripts/make-icon.swift Resources/AppIcon-artwork.png Resources/AppIcon.icns
+
+# Re-record the README animation (docs/assets/demo.png) with made-up data; reads nothing real.
+demo: app
+	build/BarTab.app/Contents/MacOS/BarTab --demo --snapshot docs/assets/demo.png --reel

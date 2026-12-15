@@ -36,9 +36,10 @@ struct DetailsView: View {
     @State private var period: DetailPeriod = .week
     @State private var details: ToolDetails?
 
-    init(model: AppModel, initialTool: Tool? = nil) {
+    init(model: AppModel, initialTool: Tool? = nil, initialPeriod: DetailPeriod = .week) {
         self.model = model
         _tool = State(initialValue: initialTool)
+        _period = State(initialValue: initialPeriod)
     }
 
     var body: some View {
