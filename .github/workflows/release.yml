@@ -6,7 +6,10 @@ permissions:
   contents: write
 jobs:
   release:
-    runs-on: macos-15
+    # Intel Macs: GitHub's Apple silicon macOS runners are often too busy to pick up the job.
+    # The universal build still includes arm64.
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
