@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/assets/icon.png" width="120" alt="BarTab">
+**English** · [简体中文](README.zh-CN.md)
 
 # BarTab
 
-### Lightweight. Safe. Precise.
+### A lightweight, safe and precise AI coding usage tracker for your Mac menu bar
 
-把 **Antigravity**、**Codex**、**Claude Code** 的用量放进 macOS 菜单栏
+See what **Antigravity**, **Codex** and **Claude Code** cost you today, at a glance.
 
 <p>
 <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+">
@@ -16,7 +16,7 @@
 <img src="https://img.shields.io/badge/license-MIT-10A37F?style=flat-square" alt="MIT">
 </p>
 
-<img src="docs/assets/demo.webp" width="880" alt="BarTab 演示">
+<img src="docs/assets/demo.webp" width="880" alt="BarTab demo">
 
 </div>
 
@@ -26,43 +26,43 @@
 <tr>
 <td width="33%" valign="top">
 
-### 🪶 轻量
-事件驱动，日志有变化才读、只读新增部分。空闲时 CPU 约 0.4%，安装包只有几 MB。
+### 🪶 Lightweight
+Event-driven: reads a log only when it changes, and only the new part. About 0.4% CPU when idle; a few MB to install.
 
 </td>
 <td width="33%" valign="top">
 
-### 🔒 安全
-只读本地日志。不联网，不碰登录凭证，不改动其他软件的任何文件和设置。
+### 🔒 Safe
+Reads local logs only. No network, no login credentials, and never touches another app's files or settings.
 
 </td>
 <td width="33%" valign="top">
 
-### 🎯 精确
-数字直接来自工具记下的 token，按官方单价逐条计费，精确到每一次请求。
+### 🎯 Precise
+Every number comes from the tokens each tool records, priced request by request at official API rates.
 
 </td>
 </tr>
 </table>
 
-## ✨ 功能
+## ✨ Features
 
 | | |
 | :-- | :-- |
-| 💵 **菜单栏一眼看** | 三个工具今天的 API 等价费用，各用自己的颜色；也可以只显示一个合计，或单行紧凑样式 |
-| 📊 **面板** | 今天 / 本周 / 累计的输出和费用，近 30 天趋势，本周最常用的模型和项目 |
-| ⏳ **额度** | Codex 周额度剩余多少、几天后重置 |
-| 🔍 **详情窗口** | 按今天、本周、近 30 天、累计查看费用走势和排行 |
-| 🧩 **费用组成** | 输出、未缓存输入、缓存写入、缓存读取各花了多少，缓存命中率一目了然 |
-| 🗂 **按模型、按项目** | 看钱花在了哪个模型、哪个项目上 |
-| 🖥 **系统状态** | 面板顶部显示 CPU、内存、GPU、网络、磁盘 |
-| 🗄 **完整历史** | 记录存进本地数据库，工具清理了日志，历史依然在 |
-| 🔄 **自动发现** | 只显示装了的工具；之后再装上的，会自动出现 |
-| 🧭 **不怕被挤掉** | 菜单栏放不下时自动出现在 Dock，点一下就打开面板 |
-| 🚀 **开机启动** | 设置里一键打开 |
-| 🌗 **浅色 / 深色** | 跟随系统外观 |
+| 💵 **Menu bar at a glance** | Today's API-equivalent cost for each tool in its own color; or one total, or a compact single line |
+| 📊 **Panel** | Output and cost for today, this week and all time, a 30-day trend, and this week's top models and projects |
+| ⏳ **Quota** | Codex weekly quota left and when it resets |
+| 🔍 **Details window** | Cost trend and rankings for today, this week, the last 30 days or all time |
+| 🧩 **Cost breakdown** | Output, uncached input, cache writes and cache reads, with your cache hit rate |
+| 🗂 **By model, by project** | See which model and which project the money went to |
+| 🖥 **System status** | CPU, memory, GPU, network and disk at the top of the panel |
+| 🗄 **Full history** | Records live in a local database, so history stays after a tool clears its logs |
+| 🔄 **Auto-discovery** | Shows only the tools you have; ones you install later appear on their own |
+| 🧭 **Never lost** | When the menu bar is full, BarTab shows up in the Dock; one click opens the panel |
+| 🚀 **Launch at login** | One switch in Settings |
+| 🌗 **Light & dark** | Follows your system appearance |
 
-## 🧰 支持的工具
+## 🧰 Supported tools
 
 <table>
 <tr>
@@ -81,68 +81,89 @@
 
 `~/.codex/sessions`<br>
 `~/.codex/archived_sessions`<br>
-支持 `CODEX_HOME`
+Honors `CODEX_HOME`
 
 </td>
 <td valign="top">
 
 `~/.claude/projects`<br>
 `~/.config/claude/projects`<br>
-支持 `CLAUDE_CONFIG_DIR`
+Honors `CLAUDE_CONFIG_DIR`
 
 </td>
 </tr>
 </table>
 
-统计结果保存在 `~/Library/Application Support/BarTab/usage.sqlite`，读取细节见 [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)。
+Results are stored in `~/Library/Application Support/BarTab/usage.sqlite`. How each log is read: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md).
 
-## 📦 安装
+## 📦 Install
 
-**⬇️ 下载**：在 [Releases](../../releases) 下载 `BarTab-x.y.z.zip`，解压后把 `BarTab.app` 拖进"应用程序"。
+**⬇️ Download**: get `BarTab-x.y.z.zip` from [Releases](../../releases), unzip it, and drag `BarTab.app` into Applications.
 
-第一次打开时，在"系统设置 → 隐私与安全性"里点"仍要打开"；或者运行：
+On first launch, click "Open Anyway" in System Settings → Privacy & Security, or run:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/BarTab.app
 ```
 
-**⚡️ 一行脚本**
+**⚡️ One-line script**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/OWNER/bartab/main/install.sh | bash
 ```
 
-**🛠 从源码构建**（只需 Command Line Tools）
+**🛠 Build from source** (Command Line Tools are enough)
 
 ```bash
 make run
 ```
 
+## 📝 Changelog
+
+<table>
+<tr>
+<td>
+
+#### `v0.1.0` &nbsp; First release &nbsp; <img src="https://img.shields.io/badge/-latest-10A37F?style=flat-square" alt="latest" align="center">
+
+- 💵 **Menu bar**: today's cost per tool in four styles (cost, total, output, quota), each with a compact option
+- 📊 **Panel**: a card per tool with output, cost, a 30-day trend, top models and projects; Codex weekly quota; system monitor; refresh with ⌘R
+- 🔍 **Details window**: cost trend, cost breakdown, and rankings by model and project for four time ranges
+- ⚙️ **Settings**: reorder tools, choose where each one shows, pick a menu bar style from a live preview, launch at login
+- 🎯 **Pricing**: official API rates from Anthropic, OpenAI and Google, including long-context tiers (checked 2026-12-12)
+- 🔒 **Privacy**: local logs only, read-only, no network
+
+<sub>[Full changelog →](CHANGELOG.md)</sub>
+
+</td>
+</tr>
+</table>
+
 <details>
-<summary><b>👩‍💻 开发</b></summary>
+<summary><b>👩‍💻 Development</b></summary>
 
 <br>
 
 ```bash
-make test          # 单元测试
-make integration   # 用本机真实日志跑一遍，打印汇总
-make verify-cost   # 用原始日志独立重算每条记录的费用，和本地库对比
-make app           # build/BarTab.app（本机架构）
-make universal     # Apple 芯片 + Intel
-make demo          # 用虚构数据录制 README 演示动画（需要 img2webp）
-make icon          # 重新生成图标
+make test          # unit tests
+make integration   # run against this Mac's real logs and print a summary
+make verify-cost   # recompute every record's cost from the raw logs and compare
+make app           # build/BarTab.app (this Mac's architecture)
+make universal     # Apple Silicon + Intel
+make demo          # record the README animation with made-up data (needs img2webp)
+make icon          # regenerate the app icon
 ```
 
-调试参数（加在 `BarTab.app/Contents/MacOS/BarTab` 后面）：
+Debug flags (after `BarTab.app/Contents/MacOS/BarTab`):
 
-- `--preview`：在普通窗口里显示面板
-- `--snapshot out.png [--dark]`：截图后退出；再加 `--window panel|settings|details [--tab N]` 用真实窗口截图
-- `--demo`：使用虚构数据运行
+- `--preview`: show the panel in a regular window
+- `--snapshot out.png [--dark]`: save a screenshot and quit; add `--window panel|settings|details [--tab N]` to capture a real window
+- `--demo`: run with made-up data
 
-更新记录见 [CHANGELOG](CHANGELOG.md)，版本规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
+Versioning rules: [docs/VERSIONING.md](docs/VERSIONING.md).
 
 </details>
 
-## 📄 许可
+## 📄 License
 
 [MIT](LICENSE)
