@@ -4,8 +4,8 @@ import BarTabCore
 
 /// `BarTab --demo --snapshot <folder> --reel`: frames for the README animation.
 ///
-/// A made-up desktop with BarTab in its menu bar. A camera follows the pointer as it opens the panel,
-/// focuses on a tool card, opens the details window and switches the period. The panel and window
+/// A made-up desktop with BarTab in its menu bar. A camera follows the pointer as it opens the panel
+/// and then the details window. The panel and window
 /// are the real views (captured offscreen) showing demo data. Writes numbered PNGs and `frames.txt`,
 /// the arguments for `img2webp`; `make demo` turns them into docs/assets/demo.webp.
 @MainActor
@@ -21,11 +21,9 @@ enum DemoReel {
             let panel = await Snapshot.capture(AnyView(PanelView(model: model).background(VisualEffect(material: .popover))),
                                                size: NSSize(width: 640, height: 10), borderless: true, fit: true, dark: dark),
             let week = await Snapshot.capture(AnyView(DetailsView(model: model, initialTool: .claudeCode, initialPeriod: .week)),
-                                              size: windowSize, borderless: false, fit: false, dark: dark),
-            let month = await Snapshot.capture(AnyView(DetailsView(model: model, initialTool: .claudeCode, initialPeriod: .last30)),
-                                               size: windowSize, borderless: false, fit: false, dark: dark)
+                                              size: windowSize, borderless: false, fit: false, dark: dark)
         else { return }
-        let scene = Scene(panel: panel, week: week, month: month,
+        let scene = Scene(panel: panel, week: week,
                           item: MenuBarImage.render(model.menuBarStyle, items: model.menuBarItems), dark: dark)
         try? FileManager.default.removeItem(at: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -99,7 +97,7 @@ enum DemoReel {
 
     @MainActor
     struct Scene {
-        let panel: CGImage, week: CGImage, month: CGImage
+        let panel: CGImage, week: CGImage
         let item: NSImage
         let dark: Bool
 
@@ -117,50 +115,39 @@ enum DemoReel {
             CGRect(origin: CGPoint(x: (canvas.width - windowSize.width) / 2, y: menuBarHeight + 60), size: windowSize)
         }
         var detailsButton: CGPoint { CGPoint(x: panelRect.maxX - 150, y: panelRect.maxY - 23) }
-        var firstCard: CGRect { CGRect(x: panelRect.minX + 12, y: panelRect.minY + 46, width: panelSize.width - 24, height: 194) }
-        var monthButton: CGPoint { CGPoint(x: windowRect.maxX - 118, y: windowRect.minY + 57) }
         var full: Camera { Camera(center: CGPoint(x: canvas.width / 2, y: canvas.height / 2), zoom: 1) }
 
-        // Events, in seconds.
-        let clickItem = 1.9, clickDetails = 6.9, clickMonth = 10.0, close = 12.9
-        var duration: Double { close + 0.5 }
+        // The story: the desktop; zoom to the menu bar; click, and the panel opens while the camera
+        // frames it; follow the pointer to 详情; click, and the details window opens while the camera
+        // pulls back to the whole desktop. Times in seconds.
+        let clickItem = 2.2, clickDetails = 5.0
+        var duration: Double { clickDetails + 2.6 }
 
         var cursorKeys: [Key<CGPoint>] {
             let item = CGPoint(x: itemRect.midX, y: itemRect.midY + 2)
             return [
-                Key(time: 0.4, value: CGPoint(x: 520, y: 430)),
+                Key(time: 0.9, value: CGPoint(x: 520, y: 430)),
                 Key(time: clickItem - 0.1, value: item),
-                Key(time: 3.0, value: item),
-                Key(time: 4.0, value: CGPoint(x: firstCard.minX + 150, y: firstCard.minY + 100)),
-                Key(time: 5.2, value: CGPoint(x: firstCard.minX + 190, y: firstCard.minY + 110)),
+                Key(time: 3.4, value: item),
                 Key(time: clickDetails - 0.1, value: detailsButton),
-                Key(time: 8.6, value: detailsButton),
-                Key(time: clickMonth - 0.1, value: monthButton),
-                Key(time: 11.6, value: monthButton),
-                Key(time: close, value: CGPoint(x: monthButton.x - 160, y: monthButton.y + 360)),
+                Key(time: clickDetails + 0.6, value: detailsButton),
+                Key(time: duration - 0.4, value: CGPoint(x: detailsButton.x - 40, y: detailsButton.y + 12)),
             ]
         }
         var cameraKeys: [Key<Camera>] {
-            let card = Camera(center: CGPoint(x: firstCard.midX, y: firstCard.midY), zoom: 1.75)
             let bar = Camera(center: CGPoint(x: itemRect.midX - 60, y: itemRect.midY + 60), zoom: 2.4)
-            let footer = Camera(center: CGPoint(x: detailsButton.x - 120, y: detailsButton.y - 80), zoom: 1.9)
-            let header = Camera(center: CGPoint(x: windowRect.minX + 620, y: windowRect.minY + 175), zoom: 1.5)
-            let panelView = Camera(center: CGPoint(x: panelRect.midX, y: panelRect.midY - 10), zoom: 1.05)
+            let fit = min(canvas.width / (panelSize.width + 120), canvas.height / (panelSize.height + 24))
+            let panelView = Camera(center: CGPoint(x: panelRect.midX, y: panelRect.midY), zoom: fit)
+            let footer = Camera(center: CGPoint(x: detailsButton.x - 140, y: detailsButton.y - 120), zoom: 1.9)
             return [
-                Key(time: 0.5, value: full),
+                Key(time: 0.8, value: full),
                 Key(time: clickItem - 0.1, value: bar),
-                Key(time: clickItem + 0.25, value: bar),
-                Key(time: 3.0, value: panelView),
+                Key(time: clickItem + 0.05, value: bar),
+                Key(time: clickItem + 0.85, value: panelView),     // with the panel opening
                 Key(time: 3.4, value: panelView),
-                Key(time: 4.2, value: card),
-                Key(time: 5.3, value: card),
-                Key(time: clickDetails - 0.1, value: footer),
-                Key(time: clickDetails + 0.2, value: footer),
-                Key(time: 8.0, value: full),
-                Key(time: 8.6, value: full),
-                Key(time: clickMonth - 0.1, value: header),
-                Key(time: 11.6, value: header),
-                Key(time: close - 0.2, value: full),
+                Key(time: clickDetails - 0.1, value: footer),       // following the pointer
+                Key(time: clickDetails + 0.05, value: footer),
+                Key(time: clickDetails + 0.95, value: full),        // with the window opening
             ]
         }
 
@@ -194,13 +181,9 @@ enum DemoReel {
                 wallpaper()
 
                 let windowIn = DemoReel.progress(t, clickDetails + 0.05, 0.45)
-                let windowOut = DemoReel.progress(t, close - 0.3, 0.3)
-                if windowIn > 0 && windowOut < 1 {
-                    let s = 0.94 + 0.06 * DemoReel.spring(windowIn) - 0.04 * DemoReel.ease(windowOut)
-                    let crossfade = DemoReel.ease(DemoReel.progress(t, clickMonth + 0.05, 0.3))
-                    let alpha = DemoReel.ease(windowIn / 0.6) * (1 - DemoReel.ease(windowOut))
-                    layer(week, windowRect, anchor: CGPoint(x: windowRect.midX, y: windowRect.midY), scale: s, radius: 14,
-                          alpha: alpha, overlay: crossfade > 0 ? (month, CGFloat(crossfade)) : nil)
+                if windowIn > 0 {
+                    layer(week, windowRect, anchor: CGPoint(x: windowRect.midX, y: windowRect.midY),
+                          scale: 0.94 + 0.06 * DemoReel.spring(windowIn), radius: 14, alpha: DemoReel.ease(windowIn / 0.6))
                 }
                 menuBar(active: t >= clickItem && t < clickDetails)
                 let panelIn = DemoReel.progress(t, clickItem + 0.05, 0.4)
@@ -213,11 +196,11 @@ enum DemoReel {
                 NSGraphicsContext.restoreGraphicsState()
 
                 // The pointer and click ripples keep their size whatever the zoom.
-                for click in [clickItem, clickDetails, clickMonth] {
+                for click in [clickItem, clickDetails] {
                     let p = DemoReel.progress(t, click, 0.45)
                     if p > 0 && p < 1 { ripple(at: toScreen(DemoReel.track(cursorKeys, click)), p) }
                 }
-                let pressed = [clickItem, clickDetails, clickMonth].contains { t >= $0 && t < $0 + 0.12 }
+                let pressed = [clickItem, clickDetails].contains { t >= $0 && t < $0 + 0.12 }
                 cursor(at: toScreen(DemoReel.track(cursorKeys, t)), scale: pressed ? 1.25 : 1.45)
             }
             NSGraphicsContext.restoreGraphicsState()
@@ -274,9 +257,8 @@ enum DemoReel {
             tinted.draw(in: CGRect(origin: p, size: sym.size), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         }
 
-        /// A captured window drawn with a shadow, scaled around `anchor`; `overlay` fades in a second picture.
-        private func layer(_ image: CGImage, _ rect: CGRect, anchor: CGPoint, scale: CGFloat, radius: CGFloat, alpha: CGFloat,
-                           overlay: (CGImage, CGFloat)? = nil) {
+        /// A captured window drawn with a shadow, scaled around `anchor`.
+        private func layer(_ image: CGImage, _ rect: CGRect, anchor: CGPoint, scale: CGFloat, radius: CGFloat, alpha: CGFloat) {
             let r = CGRect(x: anchor.x + (rect.minX - anchor.x) * scale, y: anchor.y + (rect.minY - anchor.y) * scale,
                            width: rect.width * scale, height: rect.height * scale)
             let path = NSBezierPath(roundedRect: r, xRadius: radius * scale, yRadius: radius * scale)
@@ -292,9 +274,6 @@ enum DemoReel {
             NSGraphicsContext.saveGraphicsState()
             path.addClip()
             NSImage(cgImage: image, size: rect.size).draw(in: r, from: .zero, operation: .sourceOver, fraction: alpha, respectFlipped: true, hints: nil)
-            if let (top, f) = overlay {
-                NSImage(cgImage: top, size: rect.size).draw(in: r, from: .zero, operation: .sourceOver, fraction: alpha * f, respectFlipped: true, hints: nil)
-            }
             NSGraphicsContext.restoreGraphicsState()
             NSColor.labelColor.withAlphaComponent(0.12 * alpha).setStroke()
             path.lineWidth = 0.5
