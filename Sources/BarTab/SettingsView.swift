@@ -16,6 +16,10 @@ struct SettingsView: View {
                             Image(systemName: "line.3.horizontal").foregroundStyle(.tertiary)
                             Image(nsImage: AppIcons.icon(for: tool)).resizable().frame(width: 20, height: 20)
                             Text(tool.displayName)
+                            if model.loaded && !model.hasRecords(tool) {
+                                Text("暂无记录").font(.caption).foregroundStyle(.tertiary)
+                                    .help("这台 Mac 上还没有 \(tool.displayName) 的使用记录；有了之后会自动出现在面板里。")
+                            }
                             Spacer()
                             Circle().fill(tool.color).frame(width: 9, height: 9)
                             let inBar = !model.notInMenuBar.contains(tool)
@@ -41,7 +45,7 @@ struct SettingsView: View {
             } header: {
                 Text("工具顺序与显示")
             } footer: {
-                Text("拖动排序，面板和菜单栏都按这个顺序。开关控制是否显示该工具，菜单栏图标控制它是否出现在菜单栏。")
+                Text("拖动排序，面板和菜单栏都按这个顺序。开关控制是否显示该工具，菜单栏图标控制它是否出现在菜单栏。暂无记录的工具会先隐藏，有了记录后自动出现。")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

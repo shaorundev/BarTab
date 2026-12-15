@@ -30,10 +30,22 @@ final class AppModel {
         didSet { UserDefaults.standard.set(menuBarCompact, forKey: "menuBarCompact"); menuBarWatcher.scheduleCheck() }
     }
 
-    var visibleTools: [Tool] { order.filter { !hidden.contains($0) } }
+    /// Tools whose log folder exists on this Mac (checked at launch, on refresh and when the panel opens).
+    private(set) var installed: Set<Tool> = []
+    /// True once stored totals have been read, so "nothing found" is not shown during launch.
+    private(set) var loaded = false
+
+    /// Shown in the panel and the details window: tools the user has not turned off that have
+    /// records here (or are being read for the first time). A tool that is not installed shows
+    /// up by itself once it writes its first log.
+    var visibleTools: [Tool] { order.filter { !hidden.contains($0) && hasRecords($0) } }
+    func hasRecords(_ tool: Tool) -> Bool {
+        summaries[tool]?.hasData == true || (indexing.contains(tool) && installed.contains(tool))
+    }
 
     @ObservationIgnored private var engine: UsageEngine?
     @ObservationIgnored private var watcher: FileWatcher?
+    @ObservationIgnored private var watchedFolders: Set<String> = []
     @ObservationIgnored private var pending: [Tool: Task<Void, Never>] = [:]
     @ObservationIgnored private var resetTimer: Timer?
 
@@ -110,25 +122,53 @@ final class AppModel {
             return
         }
         await refreshAll()                       // show what is already stored right away
+        loaded = true
         guard let engine else { return }
+        updateWatchedFolders()
         for tool in order {                      // then read what is new, tool by tool
             indexing.insert(tool)
             await engine.sync(tool)
             indexing.remove(tool)
             await refresh(tool)
         }
+        // A tool installed (or first used) while BarTab runs creates its log folder then. Look
+        // again now and then; the panel and the refresh button also look.
+        let t = Timer(timeInterval: 600, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.discoverFolders() }
+        }
+        t.tolerance = 60
+        RunLoop.main.add(t, forMode: .common)
+    }
+
+    /// Watches the log folders that exist now. Returns the tools whose folders are new.
+    @discardableResult
+    private func updateWatchedFolders() -> Set<Tool> {
+        guard let engine else { return [] }
         var byRoot: [String: Tool] = [:]
         for (tool, roots) in engine.watchedRoots { for r in roots { byRoot[r] = tool } }
-        watcher = FileWatcher(roots: byRoot) { [weak self] tool in
-            Task { @MainActor in self?.scheduleSync(tool) }
+        let nowInstalled = Set(byRoot.values)
+        let added = nowInstalled.subtracting(installed)
+        if nowInstalled != installed { installed = nowInstalled }
+        if Set(byRoot.keys) != watchedFolders {
+            watchedFolders = Set(byRoot.keys)
+            watcher = FileWatcher(roots: byRoot) { [weak self] tool in
+                Task { @MainActor in self?.scheduleSync(tool) }
+            }
         }
+        return added
+    }
+
+    /// Picks up log folders that appeared since the last look, and reads them.
+    func discoverFolders() {
+        guard engine != nil, loaded else { return }
+        for tool in updateWatchedFolders() { scheduleSync(tool, after: 0) }
     }
 
     /// Coalesces bursts of file events: one sync per tool, a moment after writing stops.
-    private func scheduleSync(_ tool: Tool) {
+    private func scheduleSync(_ tool: Tool, after seconds: Double = 2) {
         pending[tool]?.cancel()
         pending[tool] = Task(priority: .utility) { [weak self] in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled, let self, let engine = self.engine else { return }
             await engine.sync(tool)
             await self.refresh(tool)
@@ -140,6 +180,7 @@ final class AppModel {
     func syncNow() async {
         guard let engine, indexing.isEmpty else { return }
         errorText = nil
+        updateWatchedFolders()
         for tool in order {
             pending[tool]?.cancel()
             indexing.insert(tool)

@@ -191,3 +191,18 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
         }
     }
 }
+
+extension MissingTools {
+    /// A tool first used while BarTab runs: its folder appears later and is found without a restart.
+    @Test func folderCreatedLaterIsFound() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bartab-late-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let sessions = dir.appendingPathComponent("sessions").path
+        let engine = try UsageEngine(storePath: dir.appendingPathComponent("u.sqlite").path,
+                                     sources: [CodexSource(lookIn: [sessions])])
+        #expect(engine.watchedRoots[.codex] == [])
+        try FileManager.default.createDirectory(atPath: sessions + "/2026/12/15", withIntermediateDirectories: true)
+        #expect(engine.watchedRoots[.codex]?.count == 1)
+    }
+}

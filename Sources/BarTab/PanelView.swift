@@ -17,6 +17,10 @@ struct PanelView: View {
                 if model.menuBarWatcher.unreachable {
                     MenuBarNotice(model: model).padding(.bottom, 10)
                 }
+                if model.loaded && model.visibleTools.isEmpty {
+                    Divider().opacity(0.6)
+                    NothingFound(model: model)
+                }
                 ForEach(model.visibleTools) { tool in
                     Divider().opacity(0.6)
                     ToolRow(tool: tool, summary: model.summaries[tool], indexing: model.indexing.contains(tool), now: ctx.date)
@@ -38,7 +42,10 @@ struct PanelView: View {
         }
         .onAppear { model.system.start() }
         .onDisappear { model.system.stop() }
-        .task { await model.refreshAll() }
+        .task {
+            model.discoverFolders()
+            await model.refreshAll()
+        }
     }
 
     private func header(now: Date) -> some View {
@@ -89,6 +96,29 @@ struct PanelView: View {
         }
         .controlSize(.regular)
         .padding(.top, 10)
+    }
+}
+
+/// No tool to show: none has records on this Mac yet, or the user turned off all that do.
+struct NothingFound: View {
+    let model: AppModel
+
+    var body: some View {
+        let turnedOff = Tool.allCases.contains { model.hidden.contains($0) && model.summaries[$0]?.hasData == true }
+        VStack(spacing: 6) {
+            Image(systemName: "tray").font(.system(size: 22)).foregroundStyle(.tertiary)
+            Text(turnedOff ? "有记录的工具都在设置里关掉了" : "还没有找到使用记录")
+                .font(.system(size: 13, weight: .semibold))
+            Text(turnedOff
+                 ? "在 设置 → 工具顺序与显示 里重新打开。"
+                 : "BarTab 读取 Antigravity、Codex 和 Claude Code 在这台 Mac 上的本地记录。用过其中任何一个后，它会自动出现在这里。")
+                .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .padding(.horizontal, 40)
     }
 }
 

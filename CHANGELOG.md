@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Tools with no records on this Mac are left out of the panel and details window until they have some; with none at all, the panel says so
+- A tool installed or first used while BarTab runs is found without a restart (when the panel opens, on refresh, and every 10 minutes)
 - Refresh button (⌘R) in the panel: reads new usage now instead of waiting for the file watcher
 - Price GPT-6.3 Astra (same list price as GPT-6.2 Astra)
 

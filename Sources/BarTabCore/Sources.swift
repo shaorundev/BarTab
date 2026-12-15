@@ -36,7 +36,10 @@ private func projectName(fromPath path: String?) -> String? {
 /// and resumed or forked sessions copy old lines, so requests are keyed by message id + request id.
 public struct ClaudeCodeSource: UsageSource {
     public let tool = Tool.claudeCode
-    public let roots: [String]
+    private let candidates: [String]
+    private let fixedRoots: [String]?
+    /// Checked on every use, so a folder that appears after launch (first use of the tool) is found.
+    public var roots: [String] { fixedRoots ?? existing(candidates) }
 
     public init(roots: [String]? = nil) {
         var r: [String] = []
@@ -44,7 +47,8 @@ public struct ClaudeCodeSource: UsageSource {
             r += env.split(separator: ",").map { "\($0)/projects" }
         }
         r += ["\(home)/.claude/projects", "\(home)/.config/claude/projects"]
-        self.roots = roots ?? existing(r)
+        candidates = r
+        fixedRoots = roots
     }
 
     public func files() -> [String] {
@@ -101,11 +105,20 @@ public struct ClaudeCodeSource: UsageSource {
 /// `token_count` event gives the last response's usage and the account's rate-limit windows.
 public struct CodexSource: UsageSource {
     public let tool = Tool.codex
-    public let roots: [String]
+    private let candidates: [String]
+    private let fixedRoots: [String]?
+    public var roots: [String] { fixedRoots ?? existing(candidates) }
 
     public init(roots: [String]? = nil) {
         let codexHome = ProcessInfo.processInfo.environment["CODEX_HOME"].flatMap { $0.isEmpty ? nil : $0 } ?? "\(home)/.codex"
-        self.roots = roots ?? existing(["\(codexHome)/sessions", "\(codexHome)/archived_sessions"])
+        candidates = ["\(codexHome)/sessions", "\(codexHome)/archived_sessions"]
+        fixedRoots = roots
+    }
+
+    /// For tests: look in these folders, whichever of them exist at the time.
+    init(lookIn candidates: [String]) {
+        self.candidates = candidates
+        fixedRoots = nil
     }
 
     public func files() -> [String] {
@@ -219,11 +232,13 @@ public struct CodexSource: UsageSource {
 /// request's time is on the `steps` row it points to. Field numbers: docs/DATA-SOURCES.md.
 public struct AntigravitySource: UsageSource {
     public let tool = Tool.antigravity
-    public let roots: [String]
+    private let candidates: [String]
+    private let fixedRoots: [String]?
+    public var roots: [String] { fixedRoots ?? existing(candidates) }
 
     public init(roots: [String]? = nil) {
-        self.roots = roots ?? existing(["\(home)/.gemini/antigravity/conversations",
-                                        "\(home)/.gemini/antigravity-cli/conversations"])
+        candidates = ["\(home)/.gemini/antigravity/conversations", "\(home)/.gemini/antigravity-cli/conversations"]
+        fixedRoots = roots
     }
 
     public func files() -> [String] {
