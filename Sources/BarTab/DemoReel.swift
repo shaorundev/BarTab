@@ -11,8 +11,8 @@ import BarTabCore
 @MainActor
 enum DemoReel {
     static let canvas = CGSize(width: 1200, height: 750)
-    static let outputScale: CGFloat = 1.1
-    static let fps = 50.0
+    static let outputScale: CGFloat = 0.92
+    static let fps = 30.0
     static let menuBarHeight: CGFloat = 28
     static let windowSize = NSSize(width: 1000, height: 620)
 
@@ -98,6 +98,32 @@ enum DemoReel {
         return out
     }
 
+    /// How far two chained critically damped springs have moved toward a new target, `x` = omega x
+    /// seconds since it was set: 0 at the start, about 0.95 at x = 7.75, 1 when settled.
+    static func settle(_ x: Double) -> Double { x <= 0 ? 0 : 1 - exp(-x) * (1 + x + x * x / 2 + x * x * x / 6) }
+
+    /// The camera between shots `a` and `b` at progress `u`. Zoom changes at an even rate, and the one
+    /// point of the desktop that sits at the same place in both shots stays still, so the move reads as
+    /// zooming into (or out of) that point: zooming to the menu bar keeps the menu bar on screen.
+    static func between(_ a: Camera, _ b: Camera, _ u: Double) -> Camera {
+        func origin(_ c: Camera) -> CGPoint {
+            CGPoint(x: c.center.x - canvas.width / 2 / c.zoom, y: c.center.y - canvas.height / 2 / c.zoom)
+        }
+        let oa = origin(a), ob = origin(b)
+        let z = CGFloat(exp(log(Double(a.zoom)) + (log(Double(b.zoom)) - log(Double(a.zoom))) * u))
+        let o: CGPoint
+        if abs(b.zoom - a.zoom) < 0.001 {
+            let k = CGFloat(u)
+            o = CGPoint(x: oa.x + (ob.x - oa.x) * k, y: oa.y + (ob.y - oa.y) * k)
+        } else {
+            let p = CGPoint(x: (ob.x * b.zoom - oa.x * a.zoom) / (b.zoom - a.zoom),
+                            y: (ob.y * b.zoom - oa.y * a.zoom) / (b.zoom - a.zoom))
+            let screen = CGPoint(x: (p.x - oa.x) * a.zoom, y: (p.y - oa.y) * a.zoom)
+            o = CGPoint(x: p.x - screen.x / z, y: p.y - screen.y / z)
+        }
+        return Camera(center: CGPoint(x: o.x + canvas.width / 2 / z, y: o.y + canvas.height / 2 / z), zoom: z)
+    }
+
     /// The value of the last step that has started by `t`.
     static func step<V>(_ steps: [(Double, V)], _ t: Double) -> V { steps.last { $0.0 <= t }?.1 ?? steps[0].1 }
 
@@ -135,40 +161,44 @@ enum DemoReel {
         // The story: the desktop; zoom to the menu bar; click, and the panel opens while the camera
         // frames it; follow the pointer to 详情; click, and the details window opens while the camera
         // pulls back to the whole desktop. Times in seconds.
-        let clickItem = 1.35, clickDetails = 3.45
+        let clickItem = 1.75, clickDetails = 4.6
         var clicks: [Double] { [clickItem, clickDetails] }
-        var duration: Double { clickDetails + 1.15 }
+        var duration: Double { clickDetails + 1.5 }
         var itemPoint: CGPoint { CGPoint(x: itemRect.midX, y: itemRect.midY + 2) }
 
         var cameraSteps: [(Double, Camera)] {
             let fit = min(canvas.width / (panelSize.width + 120), canvas.height / (panelSize.height + 24))
             return [
                 (0, full),
-                (0.4, Camera(center: CGPoint(x: itemRect.midX - 60, y: itemRect.midY + 60), zoom: 2.4)),
+                (0.5, Camera(center: CGPoint(x: itemRect.midX - 60, y: itemRect.midY + 60), zoom: 2.4)),
                 (clickItem + 0.05, Camera(center: CGPoint(x: panelRect.midX, y: panelRect.midY), zoom: fit)),   // with the panel
-                (2.7, Camera(center: CGPoint(x: detailsButton.x - 140, y: detailsButton.y - 120), zoom: 1.9)),   // after the pointer
+                (3.5, Camera(center: CGPoint(x: detailsButton.x - 140, y: detailsButton.y - 120), zoom: 1.9)),   // after the pointer
                 (clickDetails + 0.05, full),                                                                    // with the window
             ].map { ($0.0, inside($0.1)) }
         }
         var cursorSteps: [(Double, CGPoint)] {
-            [(0, CGPoint(x: 520, y: 430)), (0.45, itemPoint), (2.6, detailsButton),
-             (clickDetails + 0.45, CGPoint(x: detailsButton.x - 30, y: detailsButton.y + 10))]
+            [(0, CGPoint(x: 520, y: 430)), (0.6, itemPoint), (3.4, detailsButton),
+             (clickDetails + 0.6, CGPoint(x: detailsButton.x - 30, y: detailsButton.y + 10))]
         }
 
-        /// Camera and pointer for every frame. Zoom follows in log space, so zooming in and out feel alike.
+        /// Camera and pointer for every frame. Each camera move starts from wherever the camera is when
+        /// its shot begins and eases in and out like the pointer's springs.
         func motion() -> [(camera: Camera, cursor: CGPoint)] {
             let frames = Int(duration * fps) + 1
-            let cams = DemoReel.follow({ t in
-                let c = DemoReel.step(cameraSteps, t)
-                return [Double(c.center.x), Double(c.center.y), log(Double(c.zoom))]
-            }, omega: 10, frames: frames)
+            let shots = cameraSteps
+            var cams: [Camera] = []
+            var from = shots[0].1, shot = 0
+            for i in 0..<frames {
+                let t = Double(i) / fps
+                let k = shots.lastIndex { $0.0 <= t } ?? 0
+                if k != shot { from = cams.last ?? from; shot = k }
+                cams.append(k == 0 ? shots[0].1 : DemoReel.between(from, shots[k].1, DemoReel.settle(8 * (t - shots[k].0))))
+            }
             let cursors = DemoReel.follow({ t in
                 let p = DemoReel.step(cursorSteps, t)
                 return [Double(p.x), Double(p.y)]
-            }, omega: 13, frames: frames)
-            return zip(cams, cursors).map { c, p in
-                (Camera(center: CGPoint(x: c[0], y: c[1]), zoom: CGFloat(exp(c[2]))), CGPoint(x: p[0], y: p[1]))
-            }
+            }, omega: 10, frames: frames)
+            return zip(cams, cursors).map { c, p in (c, CGPoint(x: p[0], y: p[1])) }
         }
 
         func draw(at t: Double, camera cam: Camera, cursor pointer: CGPoint) -> CGImage {
@@ -199,18 +229,18 @@ enum DemoReel {
                 world.concat()
                 wallpaper()
 
-                let windowIn = DemoReel.progress(t, clickDetails + 0.05, 0.5)
+                let windowIn = DemoReel.progress(t, clickDetails + 0.05, 0.6)
                 if windowIn > 0 {
                     layer(week, windowRect, anchor: CGPoint(x: windowRect.midX, y: windowRect.midY),
                           scale: 0.94 + 0.06 * DemoReel.spring(windowIn), radius: 14, alpha: DemoReel.easeOut(windowIn / 0.5))
                 }
                 menuBar(active: t >= clickItem && t < clickDetails)
-                let panelIn = DemoReel.progress(t, clickItem + 0.05, 0.45)
+                let panelIn = DemoReel.progress(t, clickItem + 0.05, 0.55)
                 let panelOut = DemoReel.progress(t, clickDetails + 0.05, 0.22)
                 if panelIn > 0 && panelOut < 1 {
                     let s = 0.9 + 0.1 * DemoReel.spring(panelIn)
                     layer(panel, panelRect, anchor: CGPoint(x: itemRect.midX, y: panelRect.minY), scale: s, radius: 12,
-                          alpha: DemoReel.easeOut(panelIn / 0.45) * (1 - DemoReel.ease(panelOut)))
+                          alpha: DemoReel.easeOut(panelIn / 0.5) * (1 - DemoReel.ease(panelOut)))
                 }
                 NSGraphicsContext.restoreGraphicsState()
 
