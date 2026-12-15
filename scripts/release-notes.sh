@@ -15,8 +15,6 @@ zh=$(section CHANGELOG.zh-CN.md)
 [ -n "$zh" ] || { echo "CHANGELOG.zh-CN.md has no section for $v" >&2; exit 1; }
 
 cat <<EOF
-**English** · [简体中文](#简体中文)
-
 $en
 
 ### Install
