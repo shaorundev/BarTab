@@ -73,7 +73,10 @@ enum Snapshot {
                 let tab = args.firstIndex(of: "--tab").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 0
                 let root: AnyView
                 var size = NSSize(width: 1060, height: 800)
-                if args[i + 1] == "settings" {
+                if args[i + 1] == "panel" {
+                    root = AnyView(PanelView(model: model).background(VisualEffect(material: .popover)))
+                    size = NSSize(width: 640, height: 10)
+                } else if args[i + 1] == "settings" {
                     root = AnyView(SettingsView(model: model, initialTab: SettingsTab.allCases[tab]))
                     size = NSSize(width: 520, height: 10)
                 } else {
@@ -81,13 +84,14 @@ enum Snapshot {
                 }
                 let host = NSHostingView(rootView: root.environment(\.colorScheme, dark ? .dark : .light))
                 let win = NSWindow(contentRect: NSRect(origin: NSPoint(x: -6000, y: -6000), size: size),
-                                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                                   styleMask: args[i + 1] == "panel" ? [.borderless]
+                                       : [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                                    backing: .buffered, defer: false)
                 win.titlebarAppearsTransparent = true
                 win.titleVisibility = .hidden
                 win.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 win.contentView = host
-                if args[i + 1] == "settings" { win.setContentSize(host.fittingSize) }
+                if args[i + 1] != "details" { win.setContentSize(host.fittingSize) }
                 win.orderFrontRegardless()
                 try? await Task.sleep(for: .seconds(2))
                 // The window server's copy of BarTab's own window, as composited on screen.

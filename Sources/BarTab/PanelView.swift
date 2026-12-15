@@ -17,20 +17,20 @@ struct PanelView: View {
                 if model.menuBarWatcher.unreachable {
                     MenuBarNotice(model: model).padding(.bottom, 10)
                 }
-                if model.loaded && model.visibleTools.isEmpty {
-                    Divider().opacity(0.6)
-                    NothingFound(model: model)
+                VStack(spacing: 8) {
+                    if model.loaded && model.visibleTools.isEmpty {
+                        NothingFound(model: model).panelCard()
+                    }
+                    ForEach(model.visibleTools) { tool in
+                        ToolRow(tool: tool, summary: model.summaries[tool], indexing: model.indexing.contains(tool), now: ctx.date)
+                            .panelCard()
+                    }
                 }
-                ForEach(model.visibleTools) { tool in
-                    Divider().opacity(0.6)
-                    ToolRow(tool: tool, summary: model.summaries[tool], indexing: model.indexing.contains(tool), now: ctx.date)
-                }
-                Divider().opacity(0.6)
                 footer
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 12)
             .padding(.top, 12)
-            .padding(.bottom, 12)
+            .padding(.bottom, 10)
             .frame(width: 640)
         }
         .background {
@@ -50,7 +50,7 @@ struct PanelView: View {
 
     private func header(now: Date) -> some View {
         HStack(spacing: 6) {
-            Text("用量").font(.system(size: 15, weight: .semibold)).fixedSize()
+            BrandMark(size: 22).help("BarTab")
             Spacer(minLength: 4)
             SystemStrip(s: model.system.now)
             Spacer(minLength: 4)
@@ -69,13 +69,14 @@ struct PanelView: View {
                 Task { await model.syncNow() }
             } label: {
                 Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
+                    .frame(width: 24, height: 24)
             }
-            .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
+            .buttonStyle(PanelButtonStyle(shape: .circle))
             .disabled(model.isIndexing)
             .help("刷新：立即读取新的使用记录")
             .keyboardShortcut("r", modifiers: .command)
         }
+        .padding(.horizontal, 4)
         .padding(.bottom, 10)
     }
 
@@ -87,15 +88,61 @@ struct PanelView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 8) {
-            Text("BarTab \(AppInfo.version)").font(.caption).foregroundStyle(.tertiary)
+        HStack(spacing: 6) {
+            Text(AppInfo.version).font(.system(size: 10.5)).foregroundStyle(.tertiary).lineLimit(1)
             Spacer()
-            Button("详情") { open("details") }
-            Button("设置") { open("settings") }
-            Button("退出") { NSApp.terminate(nil) }
+            Button { open("details") } label: { Label("详情", systemImage: "chart.bar.xaxis") }
+                .buttonStyle(PanelButtonStyle())
+            Button { open("settings") } label: { Label("设置", systemImage: "gearshape") }
+                .buttonStyle(PanelButtonStyle())
+            Button { NSApp.terminate(nil) } label: {
+                Image(systemName: "power").frame(width: 14)
+            }
+            .buttonStyle(PanelButtonStyle())
+            .help("退出 BarTab")
         }
-        .controlSize(.regular)
+        .padding(.horizontal, 4)
         .padding(.top, 10)
+    }
+}
+
+extension View {
+    /// A tool's card in the panel: a faint fill and hairline, like grouped content in macOS.
+    func panelCard() -> some View {
+        background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.035)))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06)))
+    }
+}
+
+/// Quiet buttons that light up under the pointer.
+struct PanelButtonStyle: ButtonStyle {
+    enum Shape { case capsule, circle }
+    var shape: Shape = .capsule
+
+    func makeBody(configuration: Configuration) -> some View {
+        Inner(configuration: configuration, shape: shape)
+    }
+
+    private struct Inner: View {
+        let configuration: Configuration
+        let shape: Shape
+        @State private var hover = false
+        @Environment(\.isEnabled) private var enabled
+
+        var body: some View {
+            let fill = Color.primary.opacity(configuration.isPressed ? 0.14 : hover ? 0.09 : 0.05)
+            configuration.label
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(enabled ? (hover ? Color.primary : Color.secondary) : Color.secondary.opacity(0.5))
+                .padding(.horizontal, shape == .capsule ? 10 : 0)
+                .frame(height: 24)
+                .background {
+                    if shape == .capsule { Capsule().fill(fill) } else { Circle().fill(fill) }
+                }
+                .contentShape(Rectangle())
+                .onHover { hover = $0 }
+                .animation(.easeOut(duration: 0.12), value: hover)
+        }
     }
 }
 
@@ -257,8 +304,8 @@ struct ToolRow: View {
                     .padding(.leading, 31)
             }
         }
-        .padding(.vertical, 13)
-        .padding(.horizontal, 4)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 14)
     }
 
     private var titleLine: some View {
@@ -281,7 +328,7 @@ struct ToolRow: View {
                 stat(Format.tokens(s.total.output), "累计输出")
             }
             GridRow {
-                stat(cost(s.today), "今天 API 等价")
+                stat(cost(s.today), "今天 API 等价", tint: tool.color)
                 stat(cost(s.week), "本周 API 等价")
                 stat(cost(s.total), "累计 API 等价")
             }
@@ -293,9 +340,10 @@ struct ToolRow: View {
         return Format.dollars(micros: t.costMicros)
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
+    private func stat(_ value: String, _ label: String, tint: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(value).font(.system(size: 15, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
             Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

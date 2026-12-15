@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Panel: each tool on its own rounded card, today's cost in the tool's color, the BarTab mark in the header, and quiet pill buttons (详情, 设置, quit) that light up under the pointer
 - Details window edge to edge: no title bar strip, a translucent sidebar under the window buttons, and a header that stays put while the dashboard scrolls
 - Settings redone with tabs (工具 / 菜单栏 / 通用 / 关于): per-tool panel and menu bar switches, menu bar styles chosen from live previews with their widths
 - Tools with no records on this Mac are left out of the panel and details window until they have some; with none at all, the panel says so
