@@ -19,10 +19,7 @@ jobs:
         # version.sh fails if the tag does not match the VERSION file
         run: scripts/build-app.sh --universal
       - name: Release notes from CHANGELOG
-        run: |
-          v="${GITHUB_REF_NAME#v}"
-          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
-          [ -s notes.md ] || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+        run: scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

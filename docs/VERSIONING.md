@@ -19,7 +19,7 @@
 
 ## 发布流程
 
-1. 把 `CHANGELOG.md` 的 `[Unreleased]` 内容移到 `## [X.Y.Z] - 日期`。
+1. 把 `CHANGELOG.md`（英文）和 `CHANGELOG.zh-CN.md`（中文）的 `[Unreleased]` 内容移到 `## [X.Y.Z] - 日期`，两边内容保持一致；发版说明由 `scripts/release-notes.sh` 从两个文件生成。
 2. 确认 `VERSION` 是 `X.Y.Z`，提交。
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`。GitHub Actions 会测试、打通用二进制、ad-hoc 签名、上传 zip 和 sha256；tag 和 `VERSION` 不一致会直接失败。
 4. 发布后立刻把 `VERSION` 改成下一个计划版本（如 `0.2.0`）并提交，之后的开发构建就显示 `0.2.0-dev.N`。

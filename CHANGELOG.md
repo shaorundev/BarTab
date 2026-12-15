@@ -1,41 +1,43 @@
 # Changelog
 
-格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
-版本规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
+**English** · [简体中文](CHANGELOG.zh-CN.md)
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
+Versioning rules: [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## [Unreleased]
 
 ## [0.1.0] - 2026-12-15
 
-第一个公开版本。
+First public release.
 
-### 菜单栏
-- 显示 Antigravity、Codex、Claude Code 今天的 API 等价费用：上面是工具名、下面是金额，每个工具一种颜色，用竖线隔开。
-- 四种样式：今日 API 等价、今日合计（只有一个数字）、今日输出、额度；任何样式都可以改成单行紧凑显示。每个工具可以单独选择是否出现在菜单栏。
-- 菜单栏放不下、被 macOS 隐藏或被拖出菜单栏时，BarTab 会临时出现在 Dock 里，点一下就能打开面板，并在第一次时说明原因；它不会挪动自己，也不会挤掉其他软件的图标。
+### Menu bar
+- Shows today's API-equivalent cost for Antigravity, Codex and Claude Code: the tool's name above, the amount below, one color per tool, separated by thin lines.
+- Four styles: today's API equivalent, today's total (a single number), today's output, and quota; any style can be shown compactly on one line. Each tool can be shown in or left out of the menu bar.
+- When the menu bar is full, or macOS hides BarTab, or it is dragged out of the menu bar, BarTab shows up in the Dock for the time being; one click opens the panel, and the first time it explains why. It never moves itself or pushes other apps' icons out.
 
-### 面板
-- 每个工具一张卡片：今天 / 本周 / 累计的输出和 API 等价费用，近 30 天每日输出趋势（悬停看当天数值），本周主要模型和项目。
-- Codex 周额度：剩余百分比、进度条和重置时间，来自 Codex 本地日志里的精确数字。
-- 顶部系统监控：CPU、内存、GPU、网络速度、磁盘可用空间，只在面板打开时采样。
-- 刷新按钮（面板打开时也可以按 ⌘R）：立即读取新记录。
-- 这台 Mac 上没有记录的工具自动隐藏，有了记录后自动出现；BarTab 运行期间才安装或第一次使用的工具也能发现，不用重启。
+### Panel
+- A card per tool: output and API-equivalent cost for today, this week and all time; a 30-day daily output trend (hover to see a day's value); this week's top models and projects.
+- Codex weekly quota: percentage left, a progress bar and the reset time, using the exact numbers from Codex's local logs.
+- System monitor at the top: CPU, memory, GPU, network speed and free disk space, sampled only while the panel is open.
+- Refresh button (or ⌘R while the panel is open): reads new records right away.
+- Tools with no records on this Mac are hidden and appear once they have some; tools installed or first used while BarTab is running are found without a restart.
 
-### 详情窗口
-- 按工具和时间段（今天、本周、近 30 天、累计）查看：费用走势、费用组成（未缓存输入、缓存写入、缓存读取、输出）、按模型和按项目的排行，以及计算说明。
+### Details window
+- For each tool and time range (today, this week, the last 30 days, all time): the cost trend, the cost breakdown (uncached input, cache writes, cache reads, output), rankings by model and by project, and how the numbers are calculated.
 
-### 设置
-- 工具：拖动排序，分别控制是否显示在面板和菜单栏。
-- 菜单栏：用实时预览挑选样式，并显示每种样式占的宽度。
-- 通用：登录时启动。关于：版本、单价核对日期和来源。
+### Settings
+- Tools: drag to reorder, and choose separately whether each shows in the panel and in the menu bar.
+- Menu bar: pick a style from a live preview that shows how wide each style is.
+- General: launch at login. About: version, and when and where the prices were checked.
 
-### 计算方式
-- 只显示精确数字，不估算：从各工具的本地日志读取每一次请求的 token。
-- API 等价费用按 Anthropic、OpenAI、Google 官网的 API 标准单价折算（2026-12-12 核对），包括长上下文分档和按日期变化的价格；没有公开单价的模型不计入。
-- "本周"是自然周，从周一 00:00 开始。
-- 本地历史库 `~/Library/Application Support/BarTab/usage.sqlite`：工具自己清理旧日志后，历史仍然保留。
+### How numbers are calculated
+- Exact numbers only, no estimates: the tokens of every request are read from each tool's local logs.
+- API-equivalent cost uses the standard API prices published by Anthropic, OpenAI and Google (checked 2026-12-12), including long-context tiers and prices that change by date; models without a public price are not counted.
+- "This week" is the calendar week, starting Monday 00:00.
+- Local history database `~/Library/Application Support/BarTab/usage.sqlite`: history stays after a tool cleans up its old logs.
 
-### 安全与隐私
-- 只读取本机日志，不联网，不读取任何登录凭据。
-- 不修改其他软件的任何文件和设置：Claude Code、Codex 的日志只读；Antigravity 的数据库用不可变模式打开，正在写入时读取 APFS 克隆的副本。
-- 低占用：文件变化时才读取，只读新增的部分，空闲时不轮询。
+### Security and privacy
+- Reads only this Mac's logs; no network, and no login credentials are read.
+- Never changes another app's files or settings: Claude Code and Codex logs are only read; Antigravity's database is opened in immutable mode, and while it is being written BarTab reads an APFS clone instead.
+- Light on resources: reads only when a file changes, and only the new part; no polling when idle.

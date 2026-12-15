@@ -87,7 +87,7 @@ make run
 - 🎯 **计价**：Anthropic、OpenAI、Google 官网 API 单价，含长上下文分档（2026-12-12 核对）
 - 🔒 **隐私**：只读本地日志，不联网
 
-[完整更新日志 →](CHANGELOG.md)
+[完整更新日志 →](CHANGELOG.zh-CN.md)
 
 <details>
 <summary><b>👩‍💻 开发</b></summary>
