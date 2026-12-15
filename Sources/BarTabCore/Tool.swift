@@ -1,6 +1,6 @@
 import Foundation
 
-/// The coding tools whose usage is tracked.
+/// The AI agents whose usage is tracked.
 public enum Tool: Int, CaseIterable, Codable, Sendable, Identifiable {
     case antigravity = 1
     case codex = 2

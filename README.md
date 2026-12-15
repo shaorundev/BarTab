@@ -4,7 +4,7 @@
 
 # BarTab
 
-### A lightweight, safe and precise AI coding usage tracker for your Mac menu bar
+### A lightweight, safe and precise AI agent usage tracker for your Mac menu bar
 
 See what **Antigravity**, **Codex** and **Claude Code** cost you today, at a glance.
 
@@ -67,7 +67,7 @@ xattr -dr com.apple.quarantine /Applications/BarTab.app
 **⚡️ One-line script**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/bartab/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/shaorundev/BarTab/main/install.sh | bash
 ```
 
 **🛠 Build from source** (Command Line Tools are enough)

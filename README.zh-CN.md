@@ -4,7 +4,7 @@
 
 # BarTab
 
-### 轻量、安全、精确的 AI 编程用量监控，常驻 Mac 菜单栏
+### 轻量、安全、精确的 AI 智能体用量监控，常驻 Mac 菜单栏
 
 **Antigravity**、**Codex**、**Claude Code** 今天花了多少，抬眼就能看到。
 
@@ -67,7 +67,7 @@ xattr -dr com.apple.quarantine /Applications/BarTab.app
 **⚡️ 一行脚本**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/bartab/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/shaorundev/BarTab/main/install.sh | bash
 ```
 
 **🛠 从源码构建**（只需 Command Line Tools）

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Installs the latest BarTab release into /Applications.
-#   curl -fsSL https://raw.githubusercontent.com/OWNER/bartab/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/shaorundev/BarTab/main/install.sh | bash
 set -euo pipefail
-REPO=${BARTAB_REPO:-OWNER/bartab}
+REPO=${BARTAB_REPO:-shaorundev/BarTab}
 url=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
   | grep -o '"browser_download_url": *"[^"]*\.zip"' | head -1 | cut -d'"' -f4)
 [ -n "$url" ] || { echo "No release found for $REPO" >&2; exit 1; }
