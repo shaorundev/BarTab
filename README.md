@@ -22,28 +22,9 @@ See what **Antigravity**, **Codex** and **Claude Code** cost you today, at a gla
 
 <br>
 
-<table>
-<tr>
-<td width="33%" valign="top">
-
-### 🪶 Lightweight
-Event-driven: reads a log only when it changes, and only the new part. About 0.4% CPU when idle; a few MB to install.
-
-</td>
-<td width="33%" valign="top">
-
-### 🔒 Safe
-Reads local logs only. No network, no login credentials, and never touches another app's files or settings.
-
-</td>
-<td width="33%" valign="top">
-
-### 🎯 Precise
-Every number comes from the tokens each tool records, priced request by request at official API rates.
-
-</td>
-</tr>
-</table>
+| 🪶 Lightweight | 🔒 Safe | 🎯 Precise |
+| :-- | :-- | :-- |
+| Event-driven: reads a log only when it changes, and only the new part. About 0.4% CPU when idle. | Reads local logs only. No network, no login credentials, never touches another app's files or settings. | Every number comes from the tokens each tool records, priced request by request at official API rates. |
 
 ## ✨ Features
 
@@ -64,37 +45,14 @@ Every number comes from the tokens each tool records, priced request by request 
 
 ## 🧰 Supported tools
 
-<table>
-<tr>
-<th>Antigravity</th>
-<th>Codex</th>
-<th>Claude Code</th>
-</tr>
-<tr>
-<td valign="top">
+| | Tool | What you see | Read from |
+| :-: | :-- | :-- | :-- |
+| 🔵 | **Antigravity** | Cost · tokens · models · projects | `~/.gemini/antigravity` |
+| 🟢 | **Codex** | Cost · tokens · models · projects · **weekly quota** | `~/.codex/sessions` |
+| 🟠 | **Claude Code** | Cost · tokens · models · projects · **cache writes** | `~/.claude/projects` |
 
-`~/.gemini/antigravity`<br>
-`~/.gemini/antigravity-cli`
-
-</td>
-<td valign="top">
-
-`~/.codex/sessions`<br>
-`~/.codex/archived_sessions`<br>
-Honors `CODEX_HOME`
-
-</td>
-<td valign="top">
-
-`~/.claude/projects`<br>
-`~/.config/claude/projects`<br>
-Honors `CLAUDE_CONFIG_DIR`
-
-</td>
-</tr>
-</table>
-
-Results are stored in `~/Library/Application Support/BarTab/usage.sqlite`. How each log is read: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md).
+> [!TIP]
+> Custom locations work too: `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `~/.config/claude` and the Antigravity CLI are all picked up. Everything BarTab learns stays in `~/Library/Application Support/BarTab/usage.sqlite`. Details: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md).
 
 ## 📦 Install
 
@@ -120,11 +78,7 @@ make run
 
 ## 📝 Changelog
 
-<table>
-<tr>
-<td>
-
-#### `v0.1.0` &nbsp; First release &nbsp; <img src="https://img.shields.io/badge/-latest-10A37F?style=flat-square" alt="latest" align="center">
+### `v0.1.0` · First release ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
 
 - 💵 **Menu bar**: today's cost per tool in four styles (cost, total, output, quota), each with a compact option
 - 📊 **Panel**: a card per tool with output, cost, a 30-day trend, top models and projects; Codex weekly quota; system monitor; refresh with ⌘R
@@ -133,11 +87,7 @@ make run
 - 🎯 **Pricing**: official API rates from Anthropic, OpenAI and Google, including long-context tiers (checked 2026-12-12)
 - 🔒 **Privacy**: local logs only, read-only, no network
 
-<sub>[Full changelog →](CHANGELOG.md)</sub>
-
-</td>
-</tr>
-</table>
+[Full changelog →](CHANGELOG.md)
 
 <details>
 <summary><b>👩‍💻 Development</b></summary>

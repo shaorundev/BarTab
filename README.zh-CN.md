@@ -22,28 +22,9 @@
 
 <br>
 
-<table>
-<tr>
-<td width="33%" valign="top">
-
-### 🪶 轻量
-事件驱动，日志有变化才读、只读新增部分。空闲时 CPU 约 0.4%，安装包只有几 MB。
-
-</td>
-<td width="33%" valign="top">
-
-### 🔒 安全
-只读本地日志。不联网，不碰登录凭证，不改动其他软件的任何文件和设置。
-
-</td>
-<td width="33%" valign="top">
-
-### 🎯 精确
-数字直接来自工具记下的 token，按官方单价逐条计费，精确到每一次请求。
-
-</td>
-</tr>
-</table>
+| 🪶 轻量 | 🔒 安全 | 🎯 精确 |
+| :-- | :-- | :-- |
+| 事件驱动，日志有变化才读、只读新增部分。空闲时 CPU 约 0.4%。 | 只读本地日志。不联网，不碰登录凭证，不改动其他软件的任何文件和设置。 | 数字直接来自工具记下的 token，按官方单价逐条计费，精确到每一次请求。 |
 
 ## ✨ 功能
 
@@ -64,37 +45,14 @@
 
 ## 🧰 支持的工具
 
-<table>
-<tr>
-<th>Antigravity</th>
-<th>Codex</th>
-<th>Claude Code</th>
-</tr>
-<tr>
-<td valign="top">
+| | 工具 | 能看到 | 读取自 |
+| :-: | :-- | :-- | :-- |
+| 🔵 | **Antigravity** | 费用 · token · 模型 · 项目 | `~/.gemini/antigravity` |
+| 🟢 | **Codex** | 费用 · token · 模型 · 项目 · **周额度** | `~/.codex/sessions` |
+| 🟠 | **Claude Code** | 费用 · token · 模型 · 项目 · **缓存写入** | `~/.claude/projects` |
 
-`~/.gemini/antigravity`<br>
-`~/.gemini/antigravity-cli`
-
-</td>
-<td valign="top">
-
-`~/.codex/sessions`<br>
-`~/.codex/archived_sessions`<br>
-支持 `CODEX_HOME`
-
-</td>
-<td valign="top">
-
-`~/.claude/projects`<br>
-`~/.config/claude/projects`<br>
-支持 `CLAUDE_CONFIG_DIR`
-
-</td>
-</tr>
-</table>
-
-统计结果保存在 `~/Library/Application Support/BarTab/usage.sqlite`，读取细节见 [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)。
+> [!TIP]
+> 自定义位置也能识别：`CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`~/.config/claude` 和 Antigravity CLI。统计结果保存在 `~/Library/Application Support/BarTab/usage.sqlite`，读取细节见 [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)。
 
 ## 📦 安装
 
@@ -120,11 +78,7 @@ make run
 
 ## 📝 更新日志
 
-<table>
-<tr>
-<td>
-
-#### `v0.1.0` &nbsp; 首个版本 &nbsp; <img src="https://img.shields.io/badge/-latest-10A37F?style=flat-square" alt="latest" align="center">
+### `v0.1.0` · 首个版本 ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
 
 - 💵 **菜单栏**：每个工具今天的费用，四种样式（费用、合计、输出、额度），都可以切换成紧凑显示
 - 📊 **面板**：每个工具一张卡片，含输出、费用、近 30 天趋势、主要模型和项目；Codex 周额度；系统监控；⌘R 刷新
@@ -133,11 +87,7 @@ make run
 - 🎯 **计价**：Anthropic、OpenAI、Google 官网 API 单价，含长上下文分档（2026-12-12 核对）
 - 🔒 **隐私**：只读本地日志，不联网
 
-<sub>[完整更新日志 →](CHANGELOG.md)</sub>
-
-</td>
-</tr>
-</table>
+[完整更新日志 →](CHANGELOG.md)
 
 <details>
 <summary><b>👩‍💻 开发</b></summary>
