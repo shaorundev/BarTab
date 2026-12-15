@@ -172,3 +172,22 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
     }
 }
 
+
+/// Someone with only some of the tools installed: the missing ones read nothing and report no data.
+@Suite struct MissingTools {
+    @Test func missingToolsAreEmptyNotErrors() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bartab-missing-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let nowhere = dir.appendingPathComponent("not-installed").path
+        let engine = try UsageEngine(storePath: dir.appendingPathComponent("u.sqlite").path, sources: [
+            AntigravitySource(roots: []), CodexSource(roots: [nowhere]), ClaudeCodeSource(roots: []),
+        ])
+        for tool in Tool.allCases {
+            #expect(await engine.sync(tool) == 0)
+            let s = try await engine.summary(tool)
+            #expect(!s.hasData)
+            #expect(s.total.output == 0)
+        }
+    }
+}
