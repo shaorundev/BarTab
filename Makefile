@@ -41,6 +41,9 @@ clean:
 icon:
 	swift scripts/make-icon.swift Resources/AppIcon-artwork.png Resources/AppIcon.icns
 
-# Re-record the README animation (docs/assets/demo.png) with made-up data; reads nothing real.
+# Re-record the README animation (docs/assets/demo.webp) with made-up data; reads nothing real.
+# Needs img2webp (brew install webp).
 demo: app
-	build/BarTab.app/Contents/MacOS/BarTab --demo --snapshot docs/assets/demo.png --reel
+	build/BarTab.app/Contents/MacOS/BarTab --demo --snapshot build/reel --reel
+	cd build/reel && img2webp -loop 0 -lossy -q 75 -m 6 $$(cat frames.txt) -o ../../docs/assets/demo.webp
+	@ls -lh docs/assets/demo.webp

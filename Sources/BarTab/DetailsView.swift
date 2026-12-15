@@ -83,6 +83,7 @@ struct DetailsPage: View {
                             Dashboard(tool: selected, details: details, period: $period, showsHeader: false)
                                 .padding(.top, Self.headerHeight - 8)
                         }
+                        .scrollIndicators(Demo.isActive ? .never : .automatic)
                         header
                             .background(VisualEffect(material: .headerView, blending: .withinWindow).opacity(0.97))
                             .overlay(alignment: .bottom) { Rectangle().fill(palette.hairline).frame(height: 1) }
