@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Details window edge to edge: no title bar strip, a translucent sidebar under the window buttons, and a header that stays put while the dashboard scrolls
+- Settings redone with tabs (工具 / 菜单栏 / 通用 / 关于): per-tool panel and menu bar switches, menu bar styles chosen from live previews with their widths
 - Tools with no records on this Mac are left out of the panel and details window until they have some; with none at all, the panel says so
 - A tool installed or first used while BarTab runs is found without a restart (when the panel opens, on refresh, and every 10 minutes)
 - Refresh button (⌘R) in the panel: reads new usage now instead of waiting for the file watcher

@@ -68,6 +68,39 @@ enum Snapshot {
                 try? rep.representation(using: .png, properties: [:])?.write(to: out)
                 exit(0)
             }
+            if let i = args.firstIndex(of: "--window"), i + 1 < args.count {
+                // A real window, offscreen, so AppKit controls (switches, forms) draw as they do.
+                let tab = args.firstIndex(of: "--tab").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 0
+                let root: AnyView
+                var size = NSSize(width: 1060, height: 800)
+                if args[i + 1] == "settings" {
+                    root = AnyView(SettingsView(model: model, initialTab: SettingsTab.allCases[tab]))
+                    size = NSSize(width: 520, height: 10)
+                } else {
+                    root = AnyView(DetailsView(model: model, initialTool: Tool(rawValue: tab)))
+                }
+                let host = NSHostingView(rootView: root.environment(\.colorScheme, dark ? .dark : .light))
+                let win = NSWindow(contentRect: NSRect(origin: NSPoint(x: -6000, y: -6000), size: size),
+                                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                                   backing: .buffered, defer: false)
+                win.titlebarAppearsTransparent = true
+                win.titleVisibility = .hidden
+                win.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                win.contentView = host
+                if args[i + 1] == "settings" { win.setContentSize(host.fittingSize) }
+                win.orderFrontRegardless()
+                try? await Task.sleep(for: .seconds(2))
+                // The window server's copy of BarTab's own window, as composited on screen.
+                if let cg = ownWindowImage(win) {
+                    try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: out)
+                } else {
+                    let frameView = win.contentView!.superview!
+                    let rep = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds)!
+                    frameView.cacheDisplay(in: frameView.bounds, to: rep)
+                    try? rep.representation(using: .png, properties: [:])?.write(to: out)
+                }
+                exit(0)
+            }
             if let i = args.firstIndex(of: "--details"), i + 1 < args.count, let raw = Int(args[i + 1]), let tool = Tool(rawValue: raw) {
                 let period = args.firstIndex(of: "--period").flatMap { $0 + 1 < args.count ? DetailPeriod(rawValue: args[$0 + 1]) : nil } ?? .week
                 guard let d = await model.details(tool, period: period) else { exit(1) }
@@ -94,4 +127,11 @@ enum Snapshot {
             exit(0)
         }
     }
+}
+
+/// Development aid only. Deprecated in favor of ScreenCaptureKit, which would need the screen
+/// recording permission; an app may still read its own windows this way without it. (The
+/// compiler warns here; it is the one deprecation warning in the build, and it is expected.)
+private func ownWindowImage(_ win: NSWindow) -> CGImage? {
+    CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(win.windowNumber), [.boundsIgnoreFraming, .bestResolution])
 }

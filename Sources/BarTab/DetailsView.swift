@@ -36,6 +36,11 @@ struct DetailsView: View {
     @State private var period: DetailPeriod = .week
     @State private var details: ToolDetails?
 
+    init(model: AppModel, initialTool: Tool? = nil) {
+        self.model = model
+        _tool = State(initialValue: initialTool)
+    }
+
     var body: some View {
         let selected = tool ?? model.visibleTools.first ?? .antigravity
         let current = details.flatMap { $0.tool == selected && $0.period == period ? $0 : nil }
@@ -47,7 +52,9 @@ struct DetailsView: View {
     }
 }
 
-/// Sidebar plus dashboard. `scrolls` is off for snapshots, which render the whole height.
+/// Sidebar plus dashboard, edge to edge: the window has no title bar strip, its buttons sit on
+/// the translucent sidebar, and the dashboard's header stays put as a translucent bar while the
+/// cards scroll under it. `scrolls` is off for snapshots, which render the whole height.
 struct DetailsPage: View {
     let model: AppModel
     let selected: Tool
@@ -57,27 +64,46 @@ struct DetailsPage: View {
     let pick: (Tool) -> Void
     @Environment(\.colorScheme) private var scheme
 
+    static let headerHeight: CGFloat = 92
+
     var body: some View {
         let palette = DashPalette(scheme)
         HStack(spacing: 0) {
             DetailsSidebar(model: model, selected: selected, pick: pick)
                 .frame(maxHeight: .infinity, alignment: .top)
-                .background(palette.sidebar)
+                .background {
+                    if scrolls { VisualEffect(material: .sidebar) } else { palette.sidebar }
+                }
             Rectangle().fill(palette.hairline).frame(width: 1)
             Group {
                 if scrolls {
-                    ScrollView { dashboard }
+                    ZStack(alignment: .top) {
+                        ScrollView {
+                            Dashboard(tool: selected, details: details, period: $period, showsHeader: false)
+                                .padding(.top, Self.headerHeight - 8)
+                        }
+                        header
+                            .background(VisualEffect(material: .headerView, blending: .withinWindow).opacity(0.97))
+                            .overlay(alignment: .bottom) { Rectangle().fill(palette.hairline).frame(height: 1) }
+                    }
                 } else {
-                    dashboard
+                    VStack(spacing: 0) {
+                        header
+                        Dashboard(tool: selected, details: details, period: $period, showsHeader: false)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(palette.page)
         }
+        .ignoresSafeArea()
     }
 
-    private var dashboard: some View {
-        Dashboard(tool: selected, details: details, period: $period)
+    private var header: some View {
+        DashHeader(tool: selected, details: details, period: $period)
+            .padding(.horizontal, 28)
+            .padding(.top, 22)
+            .frame(height: Self.headerHeight, alignment: .center)
     }
 }
 
@@ -90,14 +116,17 @@ struct DetailsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 7) {
-                Image(systemName: "chart.bar.xaxis").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
-                Text("BarTab").font(.system(size: 14, weight: .semibold))
+            HStack(spacing: 9) {
+                BrandMark(size: 26)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("BarTab").font(.system(size: 14, weight: .semibold))
+                    Text("用量详情").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
             }
-            .padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 14)
+            .padding(.horizontal, 8).padding(.top, 40).padding(.bottom, 18)
 
-            Text("工具").font(.system(size: 11, weight: .medium)).foregroundStyle(.tertiary)
-                .padding(.horizontal, 10).padding(.bottom, 2)
+            Text("工具").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                .padding(.horizontal, 10).padding(.bottom, 4)
 
             ForEach(model.visibleTools) { t in
                 let on = t == selected
@@ -115,10 +144,7 @@ struct DetailsSidebar: View {
                     }
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(on ? t.color.opacity(0.15) : .clear))
-                    .overlay(alignment: .leading) {
-                        if on { Capsule().fill(t.color).frame(width: 3, height: 18).offset(x: -1) }
-                    }
+                        .fill(on ? t.color.opacity(0.16) : .clear))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -127,21 +153,54 @@ struct DetailsSidebar: View {
             Text("BarTab \(AppInfo.version)").font(.system(size: 10.5)).foregroundStyle(.tertiary)
                 .padding(.horizontal, 10).padding(.bottom, 4)
         }
-        .padding(12)
-        .frame(width: 214)
+        .padding(.horizontal, 12).padding(.bottom, 12)
+        .frame(width: 220)
     }
 }
 
 // MARK: - Dashboard
 
-struct Dashboard: View {
+/// The tool's name, how recent its records are, and the period switch.
+struct DashHeader: View {
     let tool: Tool
     let details: ToolDetails?
     @Binding var period: DetailPeriod
 
     var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            Image(nsImage: AppIcons.icon(for: tool)).resizable().frame(width: 38, height: 38)
+                .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tool.displayName).font(.system(size: 21, weight: .bold))
+                HStack(spacing: 6) {
+                    if let last = details?.lastActivity {
+                        let recent = Date().timeIntervalSince(last) < 600
+                        Circle().fill(recent ? Color.green : Color.secondary.opacity(0.5)).frame(width: 6, height: 6)
+                        Text(Format.activity(last, now: Date()))
+                    }
+                    if let first = details?.firstActivity {
+                        Text("·").foregroundStyle(.tertiary)
+                        Text("本机记录自 \(first.formatted(.dateTime.year().month().day()))")
+                    }
+                }
+                .font(.system(size: 12)).foregroundStyle(.secondary)
+            }
+            Spacer()
+            PeriodSwitch(period: $period, color: tool.color)
+        }
+    }
+}
+
+
+struct Dashboard: View {
+    let tool: Tool
+    let details: ToolDetails?
+    @Binding var period: DetailPeriod
+    var showsHeader = true
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            header
+            if showsHeader { DashHeader(tool: tool, details: details, period: $period).padding(.bottom, 4) }
             if let d = details {
                 if d.requests == 0 {
                     DashCard { EmptyState(period: d.period) }
@@ -167,28 +226,6 @@ struct Dashboard: View {
             }
         }
         .padding(.horizontal, 28).padding(.vertical, 24)
-    }
-
-    private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            Image(nsImage: AppIcons.icon(for: tool)).resizable().frame(width: 40, height: 40)
-                .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(tool.displayName).font(.system(size: 22, weight: .bold))
-                if let line = subtitle { Text(line).font(.system(size: 12)).foregroundStyle(.secondary) }
-            }
-            Spacer()
-            PeriodSwitch(period: $period, color: tool.color)
-        }
-        .padding(.bottom, 4)
-    }
-
-    private var subtitle: String? {
-        guard let d = details else { return nil }
-        var parts: [String] = []
-        if let last = d.lastActivity { parts.append(Format.activity(last, now: Date())) }
-        if let first = d.firstActivity { parts.append("本机记录自 \(first.formatted(.dateTime.year().month().day()))") }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     // MARK: KPI row
