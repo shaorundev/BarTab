@@ -45,5 +45,5 @@ icon:
 # Needs img2webp (brew install webp).
 demo: app
 	build/BarTab.app/Contents/MacOS/BarTab --demo --snapshot build/reel --reel
-	cd build/reel && img2webp -loop 0 -lossy -q 75 -m 6 $$(cat frames.txt) -o ../../docs/assets/demo.webp
+	cd build/reel && img2webp -loop 0 -lossy -q 60 -m 6 $$(cat frames.txt) -o ../../docs/assets/demo.webp
 	@ls -lh docs/assets/demo.webp

@@ -11,8 +11,8 @@ import BarTabCore
 @MainActor
 enum DemoReel {
     static let canvas = CGSize(width: 1200, height: 750)
-    static let outputScale: CGFloat = 0.92
-    static let fps = 30.0
+    static let outputScale: CGFloat = 0.7333
+    static let fps = 25.0
     static let menuBarHeight: CGFloat = 28
     static let windowSize = NSSize(width: 1000, height: 620)
 
@@ -192,13 +192,23 @@ enum DemoReel {
                 let t = Double(i) / fps
                 let k = shots.lastIndex { $0.0 <= t } ?? 0
                 if k != shot { from = cams.last ?? from; shot = k }
-                cams.append(k == 0 ? shots[0].1 : DemoReel.between(from, shots[k].1, DemoReel.settle(8 * (t - shots[k].0))))
+                // Snap the last, invisible bit of the move, so a still shot is truly still and costs
+                // nothing to store or play.
+                // The spring's curve, ended after 1.25 s (where it is all but still) instead of creeping on.
+                let x = 8 * (t - shots[k].0)
+                let u = x >= 10 ? 1 : DemoReel.settle(x) / DemoReel.settle(10)
+                cams.append(k == 0 ? shots[0].1 : DemoReel.between(from, shots[k].1, u))
             }
             let cursors = DemoReel.follow({ t in
                 let p = DemoReel.step(cursorSteps, t)
                 return [Double(p.x), Double(p.y)]
             }, omega: 10, frames: frames)
-            return zip(cams, cursors).map { c, p in (c, CGPoint(x: p[0], y: p[1])) }
+            return zip(cams, cursors).enumerated().map { i, pair in
+                let (c, p) = pair
+                let goal = DemoReel.step(cursorSteps, Double(i) / fps)
+                let near = hypot(p[0] - goal.x, p[1] - goal.y) < 0.6
+                return (c, near ? goal : CGPoint(x: p[0], y: p[1]))
+            }
         }
 
         func draw(at t: Double, camera cam: Camera, cursor pointer: CGPoint) -> CGImage {
