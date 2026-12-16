@@ -2,7 +2,9 @@
 
 [English](README.md) · **简体中文**
 
-# <img src="docs/assets/icon.png" width="64" align="center" alt=""> BarTab
+<img src="docs/assets/icon.png" width="112" alt="BarTab icon">
+
+# BarTab
 
 ### 轻量、安全、精确的 AI 智能体用量监控，常驻 Mac 菜单栏
 

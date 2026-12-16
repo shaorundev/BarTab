@@ -2,7 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-# <img src="docs/assets/icon.png" width="64" align="center" alt=""> BarTab
+<img src="docs/assets/icon.png" width="112" alt="BarTab icon">
+
+# BarTab
 
 ### A lightweight, safe and precise AI agent usage tracker for your Mac menu bar
 
