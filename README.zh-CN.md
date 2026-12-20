@@ -14,7 +14,7 @@
 <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+">
 <img src="https://img.shields.io/badge/Apple%20Silicon%20%7C%20Intel-universal-555555?style=flat-square" alt="Universal">
 <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6">
-<img src="https://img.shields.io/badge/version-0.1.0-3B7BF0?style=flat-square" alt="0.1.0">
+<img src="https://img.shields.io/badge/version-0.1.1-3B7BF0?style=flat-square" alt="0.1.1">
 <img src="https://img.shields.io/badge/license-MIT-10A37F?style=flat-square" alt="MIT">
 </p>
 
@@ -80,7 +80,11 @@ make run
 
 ## 📝 更新日志
 
-### `v0.1.0` · 首个版本 ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+### `v0.1.1` · 问题修复 ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+
+- 🐛 **修复**：Antigravity 改了模型显示名后费用显示为 $0；现在按模型 ID 计价，之前的记录会自动补算
+
+### `v0.1.0` · 首个版本
 
 - 💵 **菜单栏**：每个工具今天的费用，四种样式（费用、合计、输出、额度），都可以切换成紧凑显示
 - 📊 **面板**：每个工具一张卡片，含输出、费用、近 30 天趋势、主要模型和项目；Codex 周额度；系统监控；⌘R 刷新

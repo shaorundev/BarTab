@@ -7,6 +7,11 @@ Versioning rules: [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
+### Fixed
+- Antigravity's cost was $0 since December 19: Antigravity started labeling Gemini 4 Neon as "Gemini Neon", which matched no price, so those requests weren't counted. When a label has no price, BarTab now prices the request by its model id, which didn't change. Requests already stored get the right name and cost the first time the new version runs.
+
 ## [0.1.0] - 2026-12-15
 
 First public release.

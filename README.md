@@ -14,7 +14,7 @@ See what **Antigravity**, **Codex** and **Claude Code** cost you today, at a gla
 <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+">
 <img src="https://img.shields.io/badge/Apple%20Silicon%20%7C%20Intel-universal-555555?style=flat-square" alt="Universal">
 <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6">
-<img src="https://img.shields.io/badge/version-0.1.0-3B7BF0?style=flat-square" alt="0.1.0">
+<img src="https://img.shields.io/badge/version-0.1.1-3B7BF0?style=flat-square" alt="0.1.1">
 <img src="https://img.shields.io/badge/license-MIT-10A37F?style=flat-square" alt="MIT">
 </p>
 
@@ -80,7 +80,11 @@ make run
 
 ## 📝 Changelog
 
-### `v0.1.0` · First release ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+### `v0.1.1` · Bug fix ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+
+- 🐛 **Fixed**: Antigravity's cost showed $0 after Antigravity renamed a model; requests are now priced by model id, and past ones are corrected automatically
+
+### `v0.1.0` · First release
 
 - 💵 **Menu bar**: today's cost per tool in four styles (cost, total, output, quota), each with a compact option
 - 📊 **Panel**: a card per tool with output, cost, a 30-day trend, top models and projects; Codex weekly quota; system monitor; refresh with ⌘R
