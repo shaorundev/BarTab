@@ -107,6 +107,7 @@ public final class Store {
               input = excluded.input, cache_write_5m = excluded.cache_write_5m, cache_write_1h = excluded.cache_write_1h,
               cache_read = excluded.cache_read, output = excluded.output, thinking = excluded.thinking, cost_micros = excluded.cost_micros
             WHERE excluded.output > requests.output
+               OR (excluded.output = requests.output AND excluded.model != requests.model)
             """)
         }
         try insertStmt!.bind(r.tool.rawValue, r.dedupeKey, Int64(r.timestamp.timeIntervalSince1970), r.model, r.project, r.session,

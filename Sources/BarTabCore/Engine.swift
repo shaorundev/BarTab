@@ -116,7 +116,7 @@ public actor UsageEngine {
     }
 
     /// Bump a tool's number when its parser changes in a way that needs old logs read again.
-    static let parserVersions: [Tool: Int] = [.antigravity: 2, .codex: 2, .claudeCode: 1]
+    static let parserVersions: [Tool: Int] = [.antigravity: 3, .codex: 2, .claudeCode: 1]
 
     public nonisolated var watchedRoots: [Tool: [String]] {
         sources.mapValues(\.roots)

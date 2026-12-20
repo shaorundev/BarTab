@@ -386,8 +386,21 @@ public struct AntigravitySource: UsageSource {
         }
         guard let u = usage, let stepIndex = stepIndex ?? firstOwnStep.map({ max(0, $0 - 1) }) else { return nil }
         func n(_ f: Int) -> Int64 { Int64(Protobuf.first(u, f)?.uint ?? 0) }
-        let model = (displayName?.isEmpty == false ? displayName : modelID) ?? "unknown"
+        let model = modelName(display: displayName, id: modelID)
         return Parsed(model: model, input: n(2), cached: n(5), output: n(3), thinking: n(10), lastStepIndex: stepIndex)
+    }
+
+    /// The display name, unless it has no price and the model id does: Antigravity sometimes
+    /// relabels a model ("Gemini Neon (XHigh)" for gemini-4-neon) while its id stays the same.
+    /// Then the priced name is used, keeping the label's suffix: "Gemini 4 Neon (XHigh)".
+    static func modelName(display: String?, id: String?, pricing: PricingTable = .bundled) -> String {
+        let id = id?.isEmpty == false ? id : nil
+        guard let display, !display.isEmpty else { return id ?? "unknown" }
+        if pricing.model(for: display) == nil, let id, let m = pricing.model(for: id) {
+            let suffix = display.firstIndex(of: "(").map { " " + display[$0...] } ?? ""
+            return m.name + suffix
+        }
+        return display
     }
 
     /// steps.metadata: field 1 is a timestamp message whose field 1 is unix seconds.

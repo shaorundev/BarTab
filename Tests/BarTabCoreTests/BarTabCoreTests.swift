@@ -49,6 +49,15 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
         #expect(p.costMicros(after) == 7_500_000)
     }
 
+    @Test func relabeledAntigravityModelUsesItsID() {
+        let name = AntigravitySource.modelName(display: "Gemini Neon (XHigh)", id: "gemini-4-neon")
+        #expect(name == "Gemini 4 Neon (XHigh)")
+        #expect(AntigravitySource.modelName(display: "Gemini 4 Neon (XHigh)", id: "gemini-4-neon") == "Gemini 4 Neon (XHigh)")
+        #expect(AntigravitySource.modelName(display: "Some New Model", id: "unpriced-model") == "Some New Model")
+        #expect(AntigravitySource.modelName(display: nil, id: "gemini-4-neon") == "gemini-4-neon")
+        #expect(p.model(for: name)?.id == "gemini-4-neon")
+    }
+
     @Test func unknownModelHasNoCost() {
         #expect(p.costMicros(record("codex-auto-review", output: 100)) == nil)
     }
@@ -144,6 +153,14 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
         try store.upsert(record("claude-opus-5-5", output: 20, key: "a"), costMicros: 2)
         let t = try store.totals(.claudeCode, since: Date(timeIntervalSince1970: 0))
         #expect(t.requests == 1 && t.output == 50 && t.costMicros == 5)
+    }
+
+    @Test func rereadWithFixedModelNameUpdatesTheRow() throws {
+        let store = try Store(path: tempPath("s.sqlite"))
+        try store.upsert(record("Gemini Neon (XHigh)", output: 50, key: "a"), costMicros: nil)
+        try store.upsert(record("Gemini 4 Neon (XHigh)", output: 50, key: "a"), costMicros: 7)
+        let t = try store.totals(.claudeCode, since: Date(timeIntervalSince1970: 0))
+        #expect(t.requests == 1 && t.costMicros == 7)
     }
 }
 
