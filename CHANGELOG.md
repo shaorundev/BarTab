@@ -7,6 +7,8 @@ Versioning rules: [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-24
+
 ### Fixed
 - Claude Code's cost was missing for Claude Opus 5.6, a new model that wasn't in the price table. Requests already stored get their cost the first time the new version runs.
 - Antigravity's cost was missing for requests labeled "Gemini Hydrogen", whose model id carries an effort suffix.

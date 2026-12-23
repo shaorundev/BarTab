@@ -14,7 +14,7 @@ See what **Antigravity**, **Codex** and **Claude Code** cost you today, at a gla
 <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+">
 <img src="https://img.shields.io/badge/Apple%20Silicon%20%7C%20Intel-universal-555555?style=flat-square" alt="Universal">
 <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6">
-<img src="https://img.shields.io/badge/version-0.1.1-3B7BF0?style=flat-square" alt="0.1.1">
+<img src="https://img.shields.io/badge/version-0.1.2-3B7BF0?style=flat-square" alt="0.1.2">
 <img src="https://img.shields.io/badge/license-MIT-10A37F?style=flat-square" alt="MIT">
 </p>
 
@@ -80,7 +80,12 @@ make run
 
 ## 📝 Changelog
 
-### `v0.1.1` · Bug fix ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+### `v0.1.2` · New models ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+
+- 🎯 **Pricing**: added Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.1 Terra, GPT-6 Luna and Gemini Helium (checked 2026-12-24)
+- 🐛 **Fixed**: missing cost for Claude Opus 5.6 and Antigravity's Gemini Hydrogen; past requests are corrected automatically
+
+### `v0.1.1` · Bug fix
 
 - 🐛 **Fixed**: Antigravity's cost showed $0 after Antigravity renamed a model; requests are now priced by model id, and past ones are corrected automatically
 

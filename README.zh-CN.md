@@ -14,7 +14,7 @@
 <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+">
 <img src="https://img.shields.io/badge/Apple%20Silicon%20%7C%20Intel-universal-555555?style=flat-square" alt="Universal">
 <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6">
-<img src="https://img.shields.io/badge/version-0.1.1-3B7BF0?style=flat-square" alt="0.1.1">
+<img src="https://img.shields.io/badge/version-0.1.2-3B7BF0?style=flat-square" alt="0.1.2">
 <img src="https://img.shields.io/badge/license-MIT-10A37F?style=flat-square" alt="MIT">
 </p>
 
@@ -80,7 +80,12 @@ make run
 
 ## 📝 更新日志
 
-### `v0.1.1` · 问题修复 ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+### `v0.1.2` · 新模型 ![latest](https://img.shields.io/badge/-latest-10A37F?style=flat-square)
+
+- 🎯 **计价**：新增 Claude Opus 5.6、Claude Sonnet 5.6、GPT-6.1 Terra、GPT-6 Luna、Gemini Helium 的单价（2026-12-24 核对）
+- 🐛 **修复**：Claude Opus 5.6 和 Antigravity 的 Gemini Hydrogen 没有费用；之前的记录会自动补算
+
+### `v0.1.1` · 问题修复
 
 - 🐛 **修复**：Antigravity 改了模型显示名后费用显示为 $0；现在按模型 ID 计价，之前的记录会自动补算
 
