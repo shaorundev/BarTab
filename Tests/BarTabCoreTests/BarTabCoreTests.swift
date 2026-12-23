@@ -31,6 +31,12 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
         #expect(p.costMicros(r) == 37_200_000)
     }
 
+    @Test func newModelsHavePrices() {
+        let opus = record("claude-opus-5-6", input: 1_000_000, w5: 1_000_000, w1: 1_000_000, read: 1_000_000, output: 1_000_000)
+        #expect(p.costMicros(opus) == 37_200_000)
+        for id in ["claude-sonnet-5-6", "gpt-6.1-terra", "gpt-6-luna", "gemini-helium"] { #expect(p.model(for: id) != nil) }
+    }
+
     @Test func longContextPriceAppliesPerRequest() {
         let short = record("claude-haiku-5-5", input: 100_000, output: 1_000)
         let long = record("claude-haiku-5-5", input: 100_001, output: 1_000)
@@ -53,7 +59,9 @@ private func record(_ model: String, input: Int64 = 0, w5: Int64 = 0, w1: Int64 
         let name = AntigravitySource.modelName(display: "Gemini Neon (XHigh)", id: "gemini-4-neon")
         #expect(name == "Gemini 4 Neon (XHigh)")
         #expect(AntigravitySource.modelName(display: "Gemini 4 Neon (XHigh)", id: "gemini-4-neon") == "Gemini 4 Neon (XHigh)")
+        #expect(AntigravitySource.modelName(display: "Gemini Hydrogen (High)", id: "gemini-4-hydrogen-tiered-high") == "Gemini 4 Hydrogen (High)")
         #expect(AntigravitySource.modelName(display: "Some New Model", id: "unpriced-model") == "Some New Model")
+        #expect(AntigravitySource.modelName(display: "Gemini Neon Lite", id: "gemini-4-neon-lite") == "Gemini Neon Lite")
         #expect(AntigravitySource.modelName(display: nil, id: "gemini-4-neon") == "gemini-4-neon")
         #expect(p.model(for: name)?.id == "gemini-4-neon")
     }

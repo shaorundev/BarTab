@@ -7,6 +7,13 @@ Versioning rules: [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## [Unreleased]
 
+### Fixed
+- Claude Code's cost was missing for Claude Opus 5.6, a new model that wasn't in the price table. Requests already stored get their cost the first time the new version runs.
+- Antigravity's cost was missing for requests labeled "Gemini Hydrogen", whose model id carries an effort suffix.
+
+### Added
+- Prices for Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.1 Terra, GPT-6 Luna and Gemini Helium (checked 2026-12-24).
+
 ## [0.1.1] - 2026-12-20
 
 ### Fixed

@@ -396,7 +396,10 @@ public struct AntigravitySource: UsageSource {
     static func modelName(display: String?, id: String?, pricing: PricingTable = .bundled) -> String {
         let id = id?.isEmpty == false ? id : nil
         guard let display, !display.isEmpty else { return id ?? "unknown" }
-        if pricing.model(for: display) == nil, let id, let m = pricing.model(for: id) {
+        // Some ids also carry the effort setting: "gemini-4-hydrogen-tiered-high".
+        if pricing.model(for: display) == nil, let id,
+           let m = pricing.model(for: id)
+            ?? pricing.model(for: id.replacing(#/(-tiered)?-(low|medium|high|xhigh)$/#, with: "")) {
             let suffix = display.firstIndex(of: "(").map { " " + display[$0...] } ?? ""
             return m.name + suffix
         }

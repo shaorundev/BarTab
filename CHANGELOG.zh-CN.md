@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+### 修复
+- Claude Code 使用新模型 Claude Opus 5.6 时没有费用：价格表里还没有这个模型。已经存下的记录会在新版本第一次运行时补算费用。
+- Antigravity 里显示为"Gemini Hydrogen"的请求没有费用：它的模型 ID 带有推理强度后缀，之前匹配不到单价。
+
+### 新增
+- Claude Opus 5.6、Claude Sonnet 5.6、GPT-6.1 Terra、GPT-6 Luna、Gemini Helium 的单价（2026-12-24 核对）。
+
 ## [0.1.1] - 2026-12-20
 
 ### 修复
